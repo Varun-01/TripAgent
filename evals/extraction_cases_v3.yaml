@@ -1,0 +1,303 @@
+# ---------------------------------------------------------------------------
+# 1. Details in a different order
+# ---------------------------------------------------------------------------
+
+- id: shuffled-tokyo-honeymoon
+  tags: ["shuffled-order", "multi-diet", "explicit-style"]
+  today: "2026-12-04"
+  input: >-
+    Vegan and gluten-free, the two of us, Tokyo, budget 4500 USD, flying out of JFK,
+    April 3 to April 12, it's our honeymoon
+  expected:
+    origin: ["JFK", "New York"]
+    destination: "Tokyo"
+    start_date: "2027-04-03"
+    end_date: "2027-04-12"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    diet_restrictions: ["vegan", "gluten-free"]
+    budget_usd: 4500
+ 
+- id: shuffled-cancun-year-rollover
+  tags: ["shuffled-order", "year-rollover", "teen-age", "budget-first"]
+  today: "2026-12-04"
+  input: >-
+    $3,500 total. Need to get from Chicago to Cancún. Dec 27 – Jan 3.
+    Me and my wife plus our 15-year-old. Halal food only please.
+  expected:
+    origin: ["ORD", "MDW", "Chicago"]
+    destination: ["Cancún", "Cancun"]
+    start_date: "2026-12-27"        # this December
+    end_date: "2027-01-03"          # next year: the dates cross New Year
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: child, age: 15}
+    trip_style: "kid_friendly"
+    diet_restrictions: ["halal"]
+    budget_usd: 3500
+ 
+# ---------------------------------------------------------------------------
+# 2. Vague details
+# ---------------------------------------------------------------------------
+ 
+- id: vague-few-coworkers-barcelona
+  tags: ["vague-count", "vague-dates", "vague-budget"]
+  today: "2026-12-04"
+  input: >-
+    A few of us from work want to do Barcelona sometime in May, maybe a week. Keep it cheap.
+  expected:
+    origin: null
+    destination: "Barcelona"
+    start_date: null                # "sometime in May" is not a date
+    end_date: null
+    travelers:                      # "a few" should translate to at least 2 friends and 1 user
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "any"
+    diet_restrictions: []
+    budget_usd: null                # "cheap" is a style, not a number
+    # notes (not scored) should mention: "few", "coworkers", "May", "week"
+ 
+- id: vague-sending-parents-rome
+  tags: ["vague-ages", "booker-not-traveling", "accessibility", "vague-dates"]
+  today: "2026-12-04"
+  input: >-
+    Want to send my parents to Rome for their 40th anniversary. 10 days in late September.
+    They're in their 70s and dad walks with a cane. I'll cover up to 8k.
+  expected:
+    origin: null                    # the parents' home city is never given
+    destination: "Rome"
+    start_date: null
+    end_date: null
+    travelers:                      # the person writing is NOT a traveler
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "any"
+    diet_restrictions: []
+    budget_usd: 8000
+    # notes (not scored) should mention: "40th anniversary", "70s", "cane", "late September", "10 days"
+ 
+- id: vague-kids-disney
+  tags: ["vague-count", "landmark-destination", "budget-in-words", "holiday-period"]
+  today: "2026-12-04"
+  input: >-
+    Disney World with the kids over spring break, flying from Atlanta, budget around five grand
+  expected:
+    origin: ["ATL", "Atlanta"]
+    destination: ["Orlando", "Walt Disney World", "Disney World"]
+    start_date: null                # spring break differs by school district and no anchor date provided
+    end_date: null
+    travelers:                      # at least 1 adult and 2 kids should be assumed
+      - {type: adult, age: null}
+      - {type: child, age: null}
+      - {type: child, age: null}
+    trip_style: "kid_friendly"
+    diet_restrictions: []
+    budget_usd: 5000
+    # notes (not scored) should mention: "kids", "spring break"
+ 
+# ---------------------------------------------------------------------------
+# 3. Facts that must be inferred
+# ---------------------------------------------------------------------------
+ 
+- id: inferred-bali-newlyweds
+  tags: ["inferred-travelers", "inferred-style", "duration-to-end-date", "diet-as-exclusion"]
+  today: "2026-12-04"
+  input: >-
+    Just got married! Thinking Bali for 2 weeks starting Feb 14, leaving from LAX.
+    My husband doesn't eat pork or beef.
+  expected:
+    origin: ["LAX", "Los Angeles"]
+    destination: "Bali"
+    start_date: "2027-02-14"
+    end_date: "2027-02-28"          # 14 days later
+    travelers:                      # "just got married" + "my husband" means 2 adults
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    diet_restrictions: ["no pork", "no beef"]
+    budget_usd: null
+ 
+- id: inferred-mlk-montreal-celiac
+  tags: ["inferred-dates-from-holiday", "inferred-diet-from-condition"]
+  today: "2026-12-04"
+  input: >-
+    Long weekend in Montreal over MLK weekend, driving up from Boston, me and my girlfriend.
+    We both have celiac.
+  expected:
+    origin: "Boston"
+    destination: "Montreal"
+    start_date: ["2027-01-15", "2027-01-16"]   # MLK Day 2027 is Mon Jan 18
+    end_date: "2027-01-18"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    diet_restrictions: ["gluten-free"]         # worked out from "celiac"
+    budget_usd: null
+    # notes (not scored) should mention: "driving"
+ 
+- id: inferred-per-person-budget-iceland
+  tags: ["per-person-budget-math", "inferred-style", "country-destination"]
+  today: "2026-12-04"
+  input: >-
+    $1,200 per person, 3 friends, Iceland to chase the Northern Lights, Feb 5–10, from Seattle
+  expected:
+    origin: ["SEA", "Seattle"]
+    destination: ["Reykjavik", "Iceland"]
+    start_date: "2027-02-05"
+    end_date: "2027-02-10"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "any"
+    diet_restrictions: []
+    budget_usd: 3600                # 1,200 x 3, not 1,200
+    # notes (not scored) should mention: "Northern Lights"
+ 
+# ---------------------------------------------------------------------------
+# 4. Missing data
+# ---------------------------------------------------------------------------
+ 
+- id: missing-almost-everything
+  tags: ["missing-data", "no-hallucination"]
+  today: "2026-12-04"
+  input: >-
+    Somewhere warm in January, budget's tight
+  expected:
+    origin: null
+    destination: null               # "somewhere warm" must not become a made-up city
+    start_date: null
+    end_date: null
+    travelers: []
+    trip_style: "any"
+    diet_restrictions: []
+    budget_usd: null
+    # notes (not scored) should mention: "warm", "January"
+ 
+- id: missing-dates-and-origin-kyoto
+  tags: ["missing-data", "partial"]
+  today: "2026-12-04"
+  input: >-
+    Kyoto for 2 adults, $7,000, pescatarian
+  expected:
+    origin: null
+    destination: "Kyoto"
+    start_date: null
+    end_date: null
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "any"
+    diet_restrictions: ["pescatarian"]
+    budget_usd: 7000
+ 
+# ---------------------------------------------------------------------------
+# 5. Details that belong in notes
+# ---------------------------------------------------------------------------
+ 
+- id: notes-overflow-london-family
+  tags: ["notes-overflow", "allergy-split", "parenthetical-age"]
+  today: "2026-12-04"
+  input: >-
+    Family of 3 (our son is 6) heading to London from Dallas, Jul 1–10, $9k.
+    Need a hotel with a pool, my wife is allergic to cats so no Airbnbs with pets,
+    we'd love to catch a football match, and please avoid red-eye flights.
+    Son has a peanut allergy.
+  expected:
+    origin: ["DFW", "DAL", "Dallas"]
+    destination: "London"
+    start_date: "2027-07-01"
+    end_date: "2027-07-10"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: child, age: 6}
+    trip_style: "kid_friendly"
+    diet_restrictions: ["peanut"]   # food allergy goes here; the cat allergy does NOT
+    budget_usd: 9000
+    # notes (not scored) should mention: "pool", "cat", "football", "red-eye"
+ 
+- id: notes-overflow-solo-cdmx-remote-work
+  tags: ["notes-overflow", "solo", "accessibility", "approx-budget"]
+  today: "2026-12-04"
+  input: >-
+    Solo trip to Mexico City Oct 8–15 from Denver, ~$2k. I use a wheelchair, want to take
+    a cooking class, and I'll be working remotely Mon–Wed so I need a good desk and fast wifi.
+  expected:
+    origin: ["DEN", "Denver"]
+    destination: "Mexico City"
+    start_date: "2027-10-08"
+    end_date: "2027-10-15"
+    travelers:
+      - {type: adult, age: null}
+    trip_style: "any"
+    diet_restrictions: []
+    budget_usd: 2000
+    # notes (not scored) should mention: "wheelchair", "cooking class", "remote", "wifi"
+ 
+# ---------------------------------------------------------------------------
+# 6. Other edge cases
+# ---------------------------------------------------------------------------
+ 
+- id: edge-mid-sentence-correction
+  tags: ["self-correction", "date-shift"]
+  today: "2026-12-04"
+  input: >-
+    Lisbon from Boston, Mar 3–10... actually make that Porto, and push everything a week later.
+    2 adults, $5k.
+  expected:
+    origin: ["BOS", "Boston"]
+    destination: "Porto"            # the correction wins
+    start_date: "2027-03-10"        # moved a week later
+    end_date: "2027-03-17"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "any"
+    diet_restrictions: []
+    budget_usd: 5000
+ 
+- id: edge-relative-date-foreign-currency
+  tags: ["relative-dates", "currency-conversion", "non-us-origin"]
+  today: "2026-12-04"               # a Friday
+  input: >-
+    Next weekend, Amsterdam, €2,000 for me and my partner, coming from London
+  expected:
+    origin: ["London", "LHR", "LGW", "STN", "LCY", "LTN"]
+    destination: "Amsterdam"
+    start_date: ["2026-12-05", "2026-12-11", "2026-12-12"]  # "next weekend" is ambiguous on a Friday
+    end_date: ["2026-12-06", "2026-12-13"]
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    diet_restrictions: []
+    # budget_usd: XYZ           # rough estimated conversion from EUR to USD;
+    # notes (not scored) should mention: "EUR"
+ 
+- id: edge-messy-casual-multicity
+  tags: ["typos-slang", "multi-city", "nights-to-end-date", "budget-range", "explicit-age"]
+  today: "2026-12-04"
+  input: >-
+    hey!! so me n my bf + his mom (shes 62) wanna do greece... athens then santorini??
+    leaving from newark june 10 for 9 nights. 6-7k ish. bf is vegetarian lol
+  expected:
+    origin: ["EWR", "Newark"]
+    destination: ["Athens", "Greece"]
+    start_date: "2027-06-10"
+    end_date: "2027-06-19"          # 9 nights
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: 62}
+    trip_style: "any"
+    diet_restrictions: ["vegetarian"]
+    budget_usd: {min: 6000, max: 7000}
+    # notes (not scored) should mention: "Santorini"
+ 

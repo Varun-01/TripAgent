@@ -1,0 +1,817 @@
+{
+  "model": "claude-haiku-5-5",
+  "results": [
+    {
+      "id": "family-lisbon",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "SFO",
+        "destination": "Lisbon",
+        "start_date": "2027-03-12",
+        "end_date": "2027-03-19",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": null
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [
+          "vegetarian"
+        ],
+        "budget_usd": 6000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Party is 2 adults and 2 children; the children are described as under 8 but exact ages were not given. Budget of ~$6k is approximate. Vegetarian need applies to one traveler. Dates Mar 12-19 resolved to the next occurrence in 2027."
+      },
+      "input_tokens": 2784,
+      "output_tokens": 515
+    },
+    {
+      "id": "disney-ambiguous-party",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Disney World",
+        "start_date": "2027-03-15",
+        "end_date": "2027-03-21",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": null
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [],
+        "budget_usd": 6000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Travelers are a minimum: 'the kids' means at least 2 children plus the speaker as one adult; the actual number of children and their ages are not stated. Dates are anchored by 'the week of March 15', so the trip is set to March 15-21, 2027 (7 days), even though it is described as spring break. Budget of around $6k is a total for the party. Departure city not stated."
+      },
+      "input_tokens": 2769,
+      "output_tokens": 541
+    },
+    {
+      "id": "nashville-vague-group",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Nashville",
+        "start_date": "2027-04-23",
+        "end_date": "2027-04-25",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Bachelorette trip. Party size is a minimum: 'a few friends' means at least 2 others besides the speaker, so 3 adults total. Travelers are all between 28 and 31 years old (a range, so individual ages are null). Dates are the last Friday-Sunday entirely in April 2027, the next occurrence after today."
+      },
+      "input_tokens": 2777,
+      "output_tokens": 737
+    },
+    {
+      "id": "rome-date-contradiction",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true,
+        "notes": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Rome",
+        "start_date": "2027-03-03",
+        "end_date": "2027-03-05",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Requested a week in Rome but gave dates of Mar 3-5 (3 days); the dates were used as stated and the length should be confirmed. The year was inferred as 2027, the next March 3 on or after today."
+      },
+      "input_tokens": 2763,
+      "output_tokens": 535
+    },
+    {
+      "id": "san-diego-two-budgets",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true,
+        "notes": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "San Diego",
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": 12
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [],
+        "budget_usd": 5000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Trip is 5 nights in July with no specific dates given; the next July on or after today is July 2027, so dates are left null. Budget was first stated as $3,000 and then revised to about $5k if flights are included, so the $5,000 figure is used. The $5,000 may or may not include flights, which is unconfirmed."
+      },
+      "input_tokens": 2802,
+      "output_tokens": 475
+    },
+    {
+      "id": "honeymoon-bali",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "JFK",
+        "destination": "Bali",
+        "start_date": "2027-06-03",
+        "end_date": "2027-06-13",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [],
+        "budget_usd": 8000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Honeymoon trip. Start date is June 3 with no year given, resolved to the next occurrence (2027). End date is 10 nights after departure."
+      },
+      "input_tokens": 2785,
+      "output_tokens": 348
+    },
+    {
+      "id": "tokyo-next-month",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "diet_restrictions": true,
+        "interests": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Seattle",
+        "destination": "Tokyo",
+        "start_date": "2027-01-15",
+        "end_date": "2027-01-24",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [
+          "vegetarian"
+        ],
+        "budget_usd": 5000,
+        "interests": [
+          "ramen",
+          "shrines",
+          "parks"
+        ],
+        "needs_car": null,
+        "notes": "Solo 10-day trip; 'next month' resolved to January 2027 and end date counts 10 days inclusive. Budget stated as 'under $5k', recorded as 5000 as the maximum."
+      },
+      "input_tokens": 2812,
+      "output_tokens": 595
+    },
+    {
+      "id": "vague-somewhere-warm",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": null,
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Wants a warm destination in February, with no specific days given. Next February from today is 2027, so the dates are left null for follow-up. Party of two adults ('just the two of us')."
+      },
+      "input_tokens": 2758,
+      "output_tokens": 412
+    },
+    {
+      "id": "italy-multi-city",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Rome",
+        "start_date": "2027-05-10",
+        "end_date": "2027-05-20",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [
+          "lactose-free"
+        ],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Multi-city itinerary: Rome, then Florence, then Venice. Flies into Rome on May 10 and out of Venice on May 20; the year 2027 is the next occurrence of these dates. One traveler is lactose intolerant."
+      },
+      "input_tokens": 2789,
+      "output_tokens": 426
+    },
+    {
+      "id": "london-infant",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true
+      },
+      "actual": {
+        "origin": "LAX",
+        "destination": "London",
+        "start_date": "2027-04-02",
+        "end_date": "2027-04-16",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "infant",
+            "age": 0
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [
+          "gluten-free"
+        ],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Traveling with husband and 10-month-old baby (age recorded as 0 years). Dates given without a year; resolved to the next occurrence on or after 2026-12-04."
+      },
+      "input_tokens": 2775,
+      "output_tokens": 527
+    },
+    {
+      "id": "costa-rica-rambling",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Costa Rica",
+        "start_date": "2027-01-15",
+        "end_date": "2027-01-24",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [
+          "no pork"
+        ],
+        "budget_usd": 4000,
+        "interests": [
+          "relaxation",
+          "food"
+        ],
+        "needs_car": null,
+        "notes": "Travelers are a couple: the speaker and partner Sam. Dates are tentative ('maybe'). Budget is flexible but probably under $4,000; 4000 is the stated upper figure. Sam avoids pork by preference, not religion. They visited Hawaii in 2023 and want somewhere new. Trip goal is rest and good food after a demanding year; no children coming."
+      },
+      "input_tokens": 2978,
+      "output_tokens": 568
+    },
+    {
+      "id": "paris-per-person-budget",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "travelers": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Boston",
+        "destination": "Paris",
+        "start_date": "2027-05-10",
+        "end_date": "2027-05-14",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": 4500,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Start date resolved to May 10, 2027, the next occurrence after today. 5 days read as May 10 to May 14 inclusive. Party is 3 friends as stated; unclear whether the speaker is also travelling, so the party may be 4 (budget would then be 6000). Budget of 1.5k each for 3 travelers gives 4500 total."
+      },
+      "input_tokens": 2774,
+      "output_tokens": 795
+    },
+    {
+      "id": "cancun-in-3-weeks",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Canc\u00fan",
+        "start_date": "2026-12-25",
+        "end_date": "2026-12-30",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Traveling with partner to an adults-only resort. Start date is 3 weeks from today; end date is 5 nights after start."
+      },
+      "input_tokens": 2772,
+      "output_tokens": 340
+    },
+    {
+      "id": "outer-banks-multiple-diets",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Outer Banks",
+        "start_date": "2027-08-07",
+        "end_date": "2027-08-14",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": 4
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [
+          "peanut allergy",
+          "vegan"
+        ],
+        "budget_usd": null,
+        "interests": [
+          "beaches"
+        ],
+        "needs_car": null,
+        "notes": "Daughter (4) has a severe peanut allergy. Husband is vegan. The traveler eats everything. Dates Aug 7 to 14 were given without a year and resolved to the next occurrence, 2027. The party is two adults (traveler and husband) and one child."
+      },
+      "input_tokens": 2794,
+      "output_tokens": 686
+    },
+    {
+      "id": "montreal-infant-rejected-destination",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true,
+        "notes": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Montreal",
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "infant",
+            "age": 0
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Trip is sometime in September, no specific days given; the next September is 2027. Paris was considered but dropped as too expensive, so Montreal was chosen instead. Possible day trip to Quebec City if time allows. Infant is 8 months old. No budget amount given."
+      },
+      "input_tokens": 2804,
+      "output_tokens": 585
+    },
+    {
+      "id": "cancun-new-year",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "needs_car": true
+      },
+      "actual": {
+        "origin": "Dallas",
+        "destination": "Cancun",
+        "start_date": "2026-12-28",
+        "end_date": "2027-01-03",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": false,
+        "notes": "Resort has a shuttle, so no rental car needed."
+      },
+      "input_tokens": 2783,
+      "output_tokens": 166
+    },
+    {
+      "id": "iceland-no-origin",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "interests": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Iceland",
+        "start_date": "2027-02-20",
+        "end_date": "2027-02-23",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [
+          "northern lights"
+        ],
+        "needs_car": null,
+        "notes": "Trip is 3 nights starting Feb 20, the next occurrence after today's date. Party size is inferred as one adult from 'I'."
+      },
+      "input_tokens": 2768,
+      "output_tokens": 375
+    },
+    {
+      "id": "notes-file-italy",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "SFO",
+        "destination": "Rome and Florence",
+        "start_date": "2027-03-12",
+        "end_date": "2027-03-19",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": 70
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [
+          "diabetic"
+        ],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Dates given as 3/12 - 3/19 were read as March 12 to March 19 (US month/day order), next occurrence after today, so 2027. Party is the speaker, their partner, and their mother (70). Diabetic need applies to the mother. Budget stated as flexible, no amount given."
+      },
+      "input_tokens": 2809,
+      "output_tokens": 609
+    },
+    {
+      "id": "vegas-bachelor",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Atlanta",
+        "destination": "Las Vegas",
+        "start_date": "2027-03-05",
+        "end_date": "2027-03-07",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [],
+        "budget_usd": 3000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Bachelor party. Budget of $500 per person for 6 people, converted to a $3,000 total. Start date March 5 has no year, so it was resolved to the next occurrence on or after today (2027)."
+      },
+      "input_tokens": 2790,
+      "output_tokens": 637
+    },
+    {
+      "id": "nyc-teen-lactose",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "diet_restrictions": true
+      },
+      "actual": {
+        "origin": "Miami",
+        "destination": "New York",
+        "start_date": "2027-03-22",
+        "end_date": "2027-03-26",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": 16
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [
+          "lactose-free"
+        ],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Trip is over the daughter's spring break; the given dates March 22-26 were resolved to the next occurrence in 2027. Traveler is a parent with a 16-year-old daughter; the adult's age is not stated."
+      },
+      "input_tokens": 2779,
+      "output_tokens": 431
+    }
+  ]
+}

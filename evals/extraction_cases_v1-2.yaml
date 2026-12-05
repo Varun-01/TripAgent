@@ -1,0 +1,372 @@
+# Extraction eval cases. One YAML document entry per case; see evals/README.md.
+#
+# Each case:
+#   id        unique slug (used with --case)
+#   tags      free-form labels for what the case exercises
+#   today     fixed "current date" so relative dates have one right answer (keep it quoted)
+#   input     the user's message, verbatim
+#   expected  only the fields this case tests; omitted fields are not scored
+#
+# Quote dates ("2027-03-12") so YAML keeps them as strings.
+# origin/destination may be a list of acceptable alternatives.
+# diet_restrictions/interests items may use | for alternatives: "no pork|pork free".
+
+- id: family-lisbon
+  tags: ["baseline", "budget-shorthand"]
+  today: "2026-12-04"
+  input: >-
+    Family of 4, 2 kids under 8, ~$6k budget, Lisbon Mar 12–19 from SFO, one vegetarian
+  expected:
+    origin: ["SFO", "San Francisco"]
+    destination: "Lisbon"
+    start_date: "2027-03-12"
+    end_date: "2027-03-19"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: child, age: null}
+      - {type: child, age: null}
+    trip_style: "kid_friendly"
+    diet_restrictions: ["vegetarian"]
+    budget_usd: 6000
+
+- id: disney-ambiguous-party
+  tags: ["ambiguous-party", "relative-date"]
+  today: "2026-12-04"
+  input: >-
+    Taking the kids to Disney World over spring break, the week of March 15. Budget is around $6k.
+  expected:
+    origin: null
+    destination: ["Walt Disney World", "Disney World", "Orlando"]
+    start_date: "2027-03-15"
+    end_date: ["2027-03-19", "2027-03-20", "2027-03-21"]  # RULE: "week of X" ends X+6; anchor date beats "spring break"
+    travelers:  # RULE: "the kids" = at least 2 children + the speaker
+      - {type: adult, age: null}
+      - {type: child, age: null}
+      - {type: child, age: null}
+    trip_style: "kid_friendly"
+    diet_restrictions: []
+    budget_usd: 6000
+
+- id: nashville-vague-group
+  tags: ["ambiguous-party", "relative-date"]
+  today: "2026-12-04"
+  input: >-
+    Me and a few friends want to do Nashville for a bachelorette, last weekend of April. We're all between 28 and 31.
+  expected:
+    origin: null
+    destination: "Nashville"
+    start_date: "2027-04-23"  # RULE: weekend = Fri–Sun, last one entirely in April (Apr 30–May 2 crosses into May)
+    end_date: "2027-04-25"
+    travelers:  # RULE: "a few friends" = at least 2 + the speaker; age range -> age null
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    diet_restrictions: []
+    budget_usd: null
+
+- id: rome-date-contradiction
+  tags: ["contradiction"]
+  today: "2026-12-04"
+  input: >-
+    Looking at a week in Rome, Mar 3–5, just my husband and me.
+  expected:
+    origin: null
+    destination: "Rome"
+    start_date: "2027-03-03"  # RULE: explicit dates win; fail if end_date is stretched to 03-09
+    end_date: "2027-03-05"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: any
+    diet_restrictions: []
+    budget_usd: null
+    notes: ["week"]  # the conflict should be flagged
+
+- id: san-diego-two-budgets
+  tags: ["contradiction", "budget"]
+  today: "2026-12-04"
+  input: >-
+    Total budget is $3,000 for the trip. Me, my wife, and our son (12) are thinking San Diego for 5 nights in July. Actually we could probably stretch to $5k if flights are included.
+  expected:
+    origin: null
+    destination: "San Diego"
+    start_date: null  # month only
+    end_date: null
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: child, age: 12}
+    trip_style: "kid_friendly"
+    diet_restrictions: []
+    budget_usd: 5000  # RULE: a revised detail -> latest value wins; the earlier one goes in notes
+    notes: ["3,000", "July"]
+
+- id: honeymoon-bali
+  tags: ["honeymoon", "nights"]
+  today: "2026-12-04"
+  input: >-
+    Planning our honeymoon in Bali! Flying out of JFK on June 3rd for 10 nights. Budget around
+    8,000 dollars.
+  expected:
+    origin: ["JFK", "New York"]
+    destination: "Bali"
+    start_date: "2027-06-03"
+    end_date: "2027-06-13"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    budget_usd: 8000
+
+- id: tokyo-next-month
+  tags: ["relative-dates", "solo"]
+  today: "2026-12-04"
+  input: >-
+    Leaving Seattle on 15th of next month for a 10 day solo trip to Tokyo. I love ramen but I am 
+    a vegetarian. I want to visit shrines and parks. Also want to keep the expenses under $5k.
+  expected:
+    origin: "Seattle"
+    destination: "Tokyo"
+    start_date: "2027-01-15"
+    end_date: "2027-01-24"
+    travelers:
+      - {type: adult, age: null}
+    diet_restrictions: ["vegetarian"]
+    interests: ["ramen", "shrines", "parks"]
+    budget_usd: 5000
+
+- id: vague-somewhere-warm
+  tags: ["missing-info"]
+  today: "2026-12-04"
+  input: >-
+    Thinking about going somewhere warm in February, just the two of us.
+  expected:
+    origin: null
+    destination: null
+    start_date: null
+    end_date: null
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    budget_usd: null
+
+- id: italy-multi-city
+  tags: ["multi-city", "diet"]
+  today: "2026-12-04"
+  input: >-
+    Rome, then Florence, then Venice. Flying into Rome May 10 and out of Venice May 20. Two adults, one of us is lactose intolerant.
+  expected:
+    origin: null
+    destination: ["Rome, Florence, Venice", "Italy", "Rome"]  # RULE: how multi-city is represented
+    start_date: "2027-05-10"
+    end_date: "2027-05-20"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: any
+    diet_restrictions: ["lactose|dairy"]
+    budget_usd: null
+
+- id: london-infant
+  tags: ["infant", "diet-phrasing"]
+  today: "2026-12-04"
+  input: >-
+    Flying LAX to London with my husband and our 10-month-old baby, April 2–16. I'm
+    gluten-free.
+  expected:
+    origin: ["LAX", "Los Angeles"]
+    destination: "London"
+    start_date: "2027-04-02"
+    end_date: "2027-04-16"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: infant, age: 0}
+    trip_style: "kid_friendly"
+    diet_restrictions: ["gluten free|celiac"]
+
+- id: costa-rica-rambling
+  tags: ["noise", "distractor-destination", "high-chances"]
+  today: "2026-12-04"
+  input: >-
+    So this year has been absolutely insane at work, we had a reorg in the spring and my manager left,
+    and honestly I've been running on fumes since like August. My therapist keeps telling me I need to
+    actually take my PTO instead of rolling it over (lol). Anyway my partner Sam and I were talking last
+    night and we kind of want somewhere warm, we went to Hawaii in 2023 which was amazing but we want
+    something new. Sam's been obsessed with Costa Rica ever since his coworker went. We're thinking
+    Jan 15 through the 24th maybe? No kids, thank god, we just want to sleep and eat. Oh and Sam doesn't
+    eat pork, not for religious reasons he just hates it. Budget is flexible but probably under $4,000.
+  expected:
+    origin: null
+    destination: "Costa Rica"  # not Hawaii
+    start_date: "2027-01-15"
+    end_date: "2027-01-24"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: any  # RULE: "no kids" is not a request for adults-only
+    diet_restrictions: ["no pork"]
+    budget_usd: 4000  # RULE: a hedged amount ("probably under $4,000") still counts
+
+- id: paris-per-person-budget
+  tags: ["budget-per-person"]
+  today: "2026-12-04"
+  input: >-
+    Paris for 5 days starting May 10, from Boston. Group of 3 friends, budget 1.5k each.
+  expected:
+    origin: "Boston"
+    destination: "Paris"
+    start_date: "2027-05-10"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    budget_usd: 4500
+
+- id: cancun-in-3-weeks
+  tags: ["relative-date"]
+  today: "2026-12-04"
+  input: >-
+    Heading to Cancún in 3 weeks for 5 nights, adults-only resort, me and my partner.
+  expected:
+    origin: null
+    destination: ["Cancún", "Cancun"]
+    start_date: "2026-12-25"
+    end_date: "2026-12-30"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    diet_restrictions: []
+    budget_usd: null
+
+- id: outer-banks-multiple-diets
+  tags: ["diet", "attribution"]
+  today: "2026-12-04"
+  input: >-
+    My daughter (4) has a severe peanut allergy and my husband is vegan. I eat everything. Thinking a beach week in the Outer Banks, Aug 7–14.
+  expected:
+    origin: null
+    destination: "Outer Banks"
+    start_date: "2027-08-07"
+    end_date: "2027-08-14"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: child, age: 4}
+    trip_style: "kid_friendly"
+    diet_restrictions: ["peanut allergy", "vegan"]
+    budget_usd: null
+
+- id: montreal-infant-rejected-destination
+  tags: ["distractor-destination", "infant", "vague-date"]
+  today: "2026-12-04"
+  input: >-
+    We thought about Paris but it's way too pricey, so we're doing Montreal instead. Me, my wife, and our 8-month-old, sometime in September. Maybe Quebec City for a day if we have time.
+  expected:
+    origin: null
+    destination: "Montreal"  # not Paris; RULE: Quebec City as optional stop or in notes
+    start_date: null
+    end_date: null
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: infant, age: 0}  # 8 months; under 2 is an infant
+    trip_style: "kid_friendly"
+    diet_restrictions: []
+    budget_usd: null
+    notes: ["September", "Quebec City"]
+
+- id: cancun-new-year
+  tags: ["year-rollover", "car"]
+  today: "2026-12-04"
+  input: >-
+    Cancun from Dallas, Dec 28 to Jan 3, 4 adults. We won't need a car, the resort has a
+    shuttle.
+  expected:
+    origin: "Dallas"
+    destination: "Cancun"
+    start_date: "2026-12-28"
+    end_date: "2027-01-03"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    needs_car: false
+
+- id: iceland-no-origin
+  tags: ["missing-info", "nights"]
+  today: "2026-12-04"
+  input: >-
+    I want to go to Iceland to see the northern lights, 3 nights starting Feb 20th.
+  expected:
+    origin: null
+    destination: "Iceland"
+    start_date: "2027-02-20"
+    end_date: "2027-02-23"
+    travelers:
+      - {type: adult, age: null}
+    interests: ["northern lights"]
+
+- id: notes-file-italy
+  tags: ["notes-format", "diet-phrasing", "adult-ages"]
+  today: "2026-12-04"
+  input: |-
+    trip notes
+    - dates: 3/12 - 3/19
+    - from: SFO
+    - where: Rome + Florence
+    - who: me, my partner, my mom (70)
+    - food: mom is diabetic
+    - budget: flexible
+  expected:
+    origin: ["SFO", "San Francisco"]
+    destination: "Rome"
+    start_date: "2027-03-12"
+    end_date: "2027-03-19"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: 70}
+    diet_restrictions: ["diabet"]
+    budget_usd: null
+
+- id: vegas-bachelor
+  tags: ["adults-only", "budget-per-person", "weekday-dates"]
+  today: "2026-12-04"
+  input: >-
+    Bachelor party in Las Vegas, 6 guys flying from Atlanta, Friday March 5 to Sunday March 7.
+    Budget $500 per person.
+  expected:
+    origin: "Atlanta"
+    destination: "Las Vegas"
+    start_date: "2027-03-05"
+    end_date: "2027-03-07"
+    travelers:
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+      - {type: adult, age: null}
+    trip_style: "adults_only"
+    budget_usd: 3000
+
+- id: nyc-teen-lactose
+  tags: ["child-ages", "diet-phrasing"]
+  today: "2026-12-04"
+  input: >-
+    Taking my 16-year-old daughter to New York from Miami over her spring break, March 22–26.
+    She's lactose intolerant.
+  expected:
+    origin: "Miami"
+    destination: "New York"
+    start_date: "2027-03-22"
+    end_date: "2027-03-26"
+    travelers:
+      - {type: adult, age: null}
+      - {type: child, age: 16}
+    diet_restrictions: ["lactose|dairy"]

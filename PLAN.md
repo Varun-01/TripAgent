@@ -93,8 +93,18 @@ TripAgent/
   tests/
     fixtures/       # recorded API responses — no live calls in CI
   evals/
-    extraction_cases.jsonl
+    results/
+      v1-haiku.json
+      v1-opus.json
+      v2-haiku.json
+      v2-opus.json
+      v3-haiku.json
+      v3-opus.json
+    extraction_cases_v1-2.yaml
+    extraction_cases_v3.yaml
+    README.md
     run_extraction_eval.py
+    scoring.py
   docs/
     ai-workflow.md  # how AI tools were used to build this
     architecture.md

@@ -12,6 +12,25 @@ cp .env.example .env   # add your ANTHROPIC_API_KEY and SERPAPI_KEY
 uv run tripagent --help
 ```
 
+## Extract a trip request (week 1)
+
+```bash
+uv run tripagent extract "Family of 4, 2 kids under 8, Lisbon Mar 12–19 from SFO, one vegetarian, ~$6k budget"
+uv run tripagent extract --file my_trip_notes.txt --origin OAK --diet vegetarian
+uv run tripagent extract "Lisbon in March" > trip.json      # asks for anything missing
+```
+
+Text and notes files go through one Claude call with structured outputs, returning a validated `TripRequest`. Flags override extracted values. If origin, destination, dates or travelers are still missing, it asks for them (skip with `--no-ask`). JSON goes to stdout; questions and status go to stderr.
+
+**Extraction eval** (prompt v3, 15 held-out cases written without looking at model output; the prompt has had small edits since, not yet evaluated):
+
+| Model | All fields | Cases fully correct | Cost per case |
+|---|---|---|---|
+| Opus 5.5 | 117/119 (98.3%) | 13/15 | $0.0173 |
+| Haiku 5.5 | 114/119 (95.8%) | 11/15 | $0.0005 |
+
+On the earlier 20-case development set, prompt v2 scored 148/148 fields with both models, up from a baseline of 96.6% (Opus) and 95.3% (Haiku). Full results and failures: [evals/README.md](evals/README.md).
+
 ## How it works
 
 ```

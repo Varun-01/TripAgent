@@ -1,0 +1,596 @@
+{
+  "model": "claude-opus-5-5",
+  "results": [
+    {
+      "id": "shuffled-tokyo-honeymoon",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "JFK",
+        "destination": "Tokyo",
+        "start_date": "2027-04-03",
+        "end_date": "2027-04-12",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [
+          "vegan",
+          "gluten-free"
+        ],
+        "budget_usd": 4500,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Honeymoon."
+      },
+      "input_tokens": 2828,
+      "output_tokens": 145
+    },
+    {
+      "id": "shuffled-cancun-year-rollover",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Chicago",
+        "destination": "Canc\u00fan",
+        "start_date": "2026-12-27",
+        "end_date": "2027-01-03",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": 15
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [
+          "halal"
+        ],
+        "budget_usd": 3500,
+        "interests": [],
+        "needs_car": null,
+        "notes": ""
+      },
+      "input_tokens": 2830,
+      "output_tokens": 253
+    },
+    {
+      "id": "vague-few-coworkers-barcelona",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Barcelona",
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Timing: sometime in May (2027), roughly a week; exact dates not given. Party size is a minimum: 'a few of us from work' recorded as the speaker plus 2 coworkers. Wants to keep it cheap, but no budget amount given."
+      },
+      "input_tokens": 2806,
+      "output_tokens": 290
+    },
+    {
+      "id": "vague-sending-parents-rome",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": false,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Rome",
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [],
+        "budget_usd": 8000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Trip is a gift for the requester's parents' 40th wedding anniversary; the requester is not travelling. Both travelers are in their 70s. Dad walks with a cane, so they need accessible, low-walking options (step-free access, elevators, short distances, taxis or transfers). Timing: 10 days in late September (presumably 2027); exact dates not given. Budget is 'up to 8k', covered by the requester."
+      },
+      "input_tokens": 2829,
+      "output_tokens": 632
+    },
+    {
+      "id": "vague-kids-disney",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Atlanta",
+        "destination": "Disney World",
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": null
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [],
+        "budget_usd": 5000,
+        "interests": [
+          "theme parks"
+        ],
+        "needs_car": null,
+        "notes": "Travel dates are over spring break; exact dates not specified. Party is a minimum: the speaker plus at least 2 children ('the kids'); number of children and other adults not stated."
+      },
+      "input_tokens": 2800,
+      "output_tokens": 193
+    },
+    {
+      "id": "inferred-bali-newlyweds",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "LAX",
+        "destination": "Bali",
+        "start_date": "2027-02-14",
+        "end_date": "2027-02-28",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [
+          "no pork",
+          "no beef"
+        ],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Honeymoon for a newly married couple. The trip is two weeks from Feb 14, so the end date is taken as Feb 28. The diet restrictions apply to the husband."
+      },
+      "input_tokens": 2822,
+      "output_tokens": 292
+    },
+    {
+      "id": "inferred-mlk-montreal-celiac",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Boston",
+        "destination": "Montreal",
+        "start_date": "2027-01-15",
+        "end_date": "2027-01-18",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [
+          "gluten-free"
+        ],
+        "budget_usd": null,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Long weekend over MLK weekend (MLK Day is Mon Jan 18, 2027); dates assumed Fri Jan 15 to Mon Jan 18, so confirm the exact days. Driving up from Boston, presumably in their own car; a rental car was not mentioned. Both travelers have celiac disease, so meals must be strictly gluten-free with no cross-contamination. Traveling as a couple (speaker and girlfriend)."
+      },
+      "input_tokens": 2814,
+      "output_tokens": 539
+    },
+    {
+      "id": "inferred-per-person-budget-iceland",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Seattle",
+        "destination": "Iceland",
+        "start_date": "2027-02-05",
+        "end_date": "2027-02-10",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": 3600,
+        "interests": [
+          "northern lights"
+        ],
+        "needs_car": null,
+        "notes": "Budget stated as $1,200 per person; the total assumes 3 travelers. '3 friends' was read as 3 people in total; it may mean the speaker plus 3 friends (4 people, $4,800 total), so confirm the party size."
+      },
+      "input_tokens": 2814,
+      "output_tokens": 340
+    },
+    {
+      "id": "missing-almost-everything",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": null,
+        "start_date": null,
+        "end_date": null,
+        "travelers": [],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": null,
+        "interests": [
+          "warm weather"
+        ],
+        "needs_car": null,
+        "notes": "Destination not specified: wants somewhere warm. Travel sometime in January 2027 (no specific dates given). Budget described as tight, but no amount stated."
+      },
+      "input_tokens": 2787,
+      "output_tokens": 140
+    },
+    {
+      "id": "missing-dates-and-origin-kyoto",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": null,
+        "destination": "Kyoto",
+        "start_date": null,
+        "end_date": null,
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [
+          "pescatarian"
+        ],
+        "budget_usd": 7000,
+        "interests": [],
+        "needs_car": null,
+        "notes": ""
+      },
+      "input_tokens": 2794,
+      "output_tokens": 119
+    },
+    {
+      "id": "notes-overflow-london-family",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Dallas",
+        "destination": "London",
+        "start_date": "2027-07-01",
+        "end_date": "2027-07-10",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "child",
+            "age": 6
+          }
+        ],
+        "trip_style": "kid_friendly",
+        "diet_restrictions": [
+          "peanut allergy"
+        ],
+        "budget_usd": 9000,
+        "interests": [
+          "football match"
+        ],
+        "needs_car": null,
+        "notes": "Hotel with a pool needed. Wife is allergic to cats: no Airbnbs or accommodations with pets. Avoid red-eye flights."
+      },
+      "input_tokens": 2874,
+      "output_tokens": 197
+    },
+    {
+      "id": "notes-overflow-solo-cdmx-remote-work",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Denver",
+        "destination": "Mexico City",
+        "start_date": "2027-10-08",
+        "end_date": "2027-10-15",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": 2000,
+        "interests": [
+          "cooking class"
+        ],
+        "needs_car": null,
+        "notes": "Traveler uses a wheelchair; needs wheelchair-accessible lodging and activities. Working remotely Mon\u2013Wed during the trip, so lodging needs a good desk and fast wifi. Budget stated as approximately $2k."
+      },
+      "input_tokens": 2850,
+      "output_tokens": 307
+    },
+    {
+      "id": "edge-mid-sentence-correction",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Boston",
+        "destination": "Porto",
+        "start_date": "2027-03-10",
+        "end_date": "2027-03-17",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "any",
+        "diet_restrictions": [],
+        "budget_usd": 5000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Originally planned Lisbon for Mar 3\u201310, 2027; changed to Porto and moved one week later."
+      },
+      "input_tokens": 2816,
+      "output_tokens": 260
+    },
+    {
+      "id": "edge-relative-date-foreign-currency",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": true,
+        "diet_restrictions": true
+      },
+      "actual": {
+        "origin": "London",
+        "destination": "Amsterdam",
+        "start_date": "2026-12-11",
+        "end_date": "2026-12-13",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [],
+        "budget_usd": 2300,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Budget originally stated as \u20ac2,000 total; converted to roughly $2,300 USD (approximate rate). 'Next weekend' read as Fri Dec 11 to Sun Dec 13, 2026, the weekend after the current one."
+      },
+      "input_tokens": 2801,
+      "output_tokens": 344
+    },
+    {
+      "id": "edge-messy-casual-multicity",
+      "scores": {
+        "origin": true,
+        "destination": true,
+        "start_date": true,
+        "end_date": true,
+        "travelers": true,
+        "trip_style": false,
+        "diet_restrictions": true,
+        "budget_usd": true
+      },
+      "actual": {
+        "origin": "Newark",
+        "destination": "Athens",
+        "start_date": "2027-06-10",
+        "end_date": "2027-06-19",
+        "travelers": [
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": null
+          },
+          {
+            "type": "adult",
+            "age": 62
+          }
+        ],
+        "trip_style": "adults_only",
+        "diet_restrictions": [
+          "vegetarian"
+        ],
+        "budget_usd": 7000,
+        "interests": [],
+        "needs_car": null,
+        "notes": "Greece trip: Athens then Santorini (second destination). Party is the traveler, her boyfriend, and his mother (62). Budget stated as a range of roughly $6-7k; the upper end is recorded. The boyfriend is vegetarian."
+      },
+      "input_tokens": 2842,
+      "output_tokens": 490
+    }
+  ]
+}

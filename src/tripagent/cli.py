@@ -1,16 +1,29 @@
 """Command-line entry point for TripAgent."""
 
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Annotated
+
+import anthropic
 import typer
+from pydantic import ValidationError
 from rich.console import Console
 
 from tripagent import __version__
+from tripagent.clarify import clarify, rich_ask
 from tripagent.config import load_settings
+from tripagent.extractor import ExtractionError, apply_overrides, extract_trip
+from tripagent.models import TripRequest
 
 app = typer.Typer(
     help="TripAgent: turn messy trip details into a researched itinerary.",
     no_args_is_help=True,
 )
+# Results go to stdout so they can be piped or redirected (`> trip.json`);
+# status messages and questions go to stderr.
 console = Console()
+err = Console(stderr=True)
 
 
 @app.command()
@@ -29,11 +42,124 @@ def config() -> None:
     console.print(f"SERPAPI_KEY:          {'set' if settings.serpapi_key else 'missing'}")
 
 
+def _parse_ages(value: str | None) -> list[int] | None:
+    if value is None:
+        return None
+    try:
+        return [int(part) for part in value.split(",") if part.strip()]
+    except ValueError:
+        raise typer.BadParameter("use comma-separated whole numbers, e.g. 5,9") from None
+
+
 @app.command()
-def extract(text: str = typer.Argument(..., help="Free-text trip description.")) -> None:
-    """Extract a structured trip request from text. (Week 1)"""
-    console.print("[yellow]Not implemented yet — coming in Week 1.[/yellow]")
-    raise typer.Exit(code=1)
+def extract(
+    text: Annotated[str | None, typer.Argument(help="Free-text trip description.")] = None,
+    file: Annotated[
+        Path | None,
+        typer.Option("--file", "-f", exists=True, dir_okay=False, help="Trip notes file."),
+    ] = None,
+    origin: Annotated[str | None, typer.Option(help="Departure city or airport.")] = None,
+    destination: Annotated[str | None, typer.Option(help="Destination city or region.")] = None,
+    start: Annotated[str | None, typer.Option(help="Departure date, YYYY-MM-DD.")] = None,
+    end: Annotated[str | None, typer.Option(help="Return date, YYYY-MM-DD.")] = None,
+    adults: Annotated[int | None, typer.Option(min=0, help="Number of adults.")] = None,
+    children: Annotated[
+        str | None, typer.Option(help="Children's ages, comma-separated, e.g. 5,9.")
+    ] = None,
+    kid_friendly: Annotated[bool, typer.Option("--kid-friendly", help="Plan for kids.")] = False,
+    adults_only: Annotated[bool, typer.Option("--adults-only", help="Adults-only trip.")] = False,
+    diet: Annotated[
+        list[str] | None, typer.Option(help="Dietary restriction; repeat for several.")
+    ] = None,
+    budget: Annotated[int | None, typer.Option(min=0, help="Total budget in USD.")] = None,
+    car: Annotated[
+        bool | None, typer.Option("--car/--no-car", help="Rental car wanted or not.")
+    ] = None,
+    ask: Annotated[
+        bool, typer.Option("--ask/--no-ask", help="Ask for missing required details.")
+    ] = True,
+) -> None:
+    """Extract a structured trip request from text, a notes file and/or flags.
+
+    Flags override anything found in the text. Prints the request as JSON.
+    """
+    if kid_friendly and adults_only:
+        raise typer.BadParameter("choose at most one of --kid-friendly and --adults-only")
+    try:
+        start_date = date.fromisoformat(start) if start else None
+        end_date = date.fromisoformat(end) if end else None
+    except ValueError as exc:
+        raise typer.BadParameter(f"dates must be YYYY-MM-DD ({exc})") from None
+
+    parts = [file.read_text(encoding="utf-8")] if file else []
+    if text:
+        parts.append(text)
+    description = "\n\n".join(part.strip() for part in parts if part.strip())
+
+    settings = load_settings()
+    request = TripRequest()
+    if description:
+        with err.status(f"Extracting trip details with {settings.model}…"):
+            request = _run_extraction(description, settings)
+
+    try:
+        request = apply_overrides(
+            request,
+            origin=origin,
+            destination=destination,
+            start_date=start_date,
+            end_date=end_date,
+            adults=adults,
+            child_ages=_parse_ages(children),
+            trip_style="kid_friendly" if kid_friendly else "adults_only" if adults_only else None,
+            diet=diet,
+            budget_usd=budget,
+            needs_car=car,
+        )
+    except ValidationError as exc:
+        err.print(f"[red]Those flags conflict with the trip details:[/red] {exc}")
+        raise typer.Exit(code=2) from None
+
+    missing = request.missing_required_fields()
+    if missing and ask and sys.stdin.isatty():
+        err.print(f"[yellow]A few details are missing:[/yellow] {', '.join(missing)}")
+        try:
+            request = clarify(request, rich_ask(err))
+        except ValueError as exc:
+            err.print(f"[red]{exc}[/red]")
+            raise typer.Exit(code=1) from None
+    elif missing:
+        err.print(f"[yellow]Still missing:[/yellow] {', '.join(missing)}")
+
+    console.print_json(request.model_dump_json())
+
+
+def _run_extraction(description: str, settings) -> TripRequest:
+    try:
+        result = extract_trip(description, settings=settings)
+    except anthropic.AuthenticationError:
+        err.print(
+            "[red]Authentication failed.[/red] Run `ant auth login`, "
+            "or set ANTHROPIC_API_KEY in .env."
+        )
+        raise typer.Exit(code=1) from None
+    except anthropic.RateLimitError:
+        err.print("[red]Rate limited by the API, even after retries. Try again shortly.[/red]")
+        raise typer.Exit(code=1) from None
+    except anthropic.APIStatusError as exc:
+        err.print(f"[red]API error {exc.status_code}:[/red] {exc.message}")
+        raise typer.Exit(code=1) from None
+    except anthropic.APIConnectionError:
+        err.print("[red]Could not reach the Claude API. Check your connection.[/red]")
+        raise typer.Exit(code=1) from None
+    except ExtractionError as exc:
+        err.print(f"[red]Extraction failed:[/red] {exc}")
+        raise typer.Exit(code=1) from None
+    err.print(
+        f"[dim]{result.model}: {result.input_tokens} input / "
+        f"{result.output_tokens} output tokens[/dim]"
+    )
+    return result.request
 
 
 @app.command()
