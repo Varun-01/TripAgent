@@ -1,0 +1,921 @@
+{
+  "search_metadata": {
+    "status": "Success",
+    "created_at": "2026-12-07 04:39:28 UTC",
+    "google_flights_url": "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD&tfs=CBwQAhoeEgoyMDI3LTAzLTEyagcIARIDU0ZPcgcIARIDTElTGh4SCjIwMjctMDMtMTlqBwgBEgNMSVNyBwgBEgNTRk9AAUABQAJAAkgBcAGYAQE&tfu=EgIIAQ"
+  },
+  "search_parameters": {
+    "engine": "google_flights",
+    "hl": "en",
+    "gl": "us",
+    "type": "1",
+    "departure_id": "SFO",
+    "arrival_id": "LIS",
+    "outbound_date": "2027-03-12",
+    "return_date": "2027-03-19",
+    "travel_class": 1,
+    "adults": 2,
+    "children": 2,
+    "infants_in_seat": 0,
+    "infants_on_lap": 0,
+    "currency": "USD"
+  },
+  "best_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 17:25"
+          },
+          "arrival_airport": {
+            "name": "Heathrow Airport",
+            "id": "LHR",
+            "time": "2027-03-13 11:50"
+          },
+          "duration": 625,
+          "airplane": "Airbus A380",
+          "airline": "British Airways",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+          "travel_class": "Economy",
+          "flight_number": "BA 284",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 2750 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Heathrow Airport",
+            "id": "LHR",
+            "time": "2027-03-13 14:55"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 17:55"
+          },
+          "duration": 180,
+          "airplane": "Airbus A320neo",
+          "airline": "British Airways",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+          "travel_class": "Economy",
+          "flight_number": "BA 510",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 491 kg"
+          ]
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 185,
+          "name": "Heathrow Airport",
+          "id": "LHR"
+        }
+      ],
+      "total_duration": 990,
+      "carbon_emissions": {
+        "this_flight": 3243000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": 17
+      },
+      "price": 3418,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ3RDUVRJNE5IeENRVFV4TUJvTENLVHVGQkFDR2dOVlUwUTRISENrN2hRPSIsW1siU0ZPIiwiMjAyNy0wMy0xMiIsIkxIUiIsbnVsbCwiQkEiLCIyODQiXSxbIkxIUiIsIjIwMjctMDMtMTMiLCJMSVMiLG51bGwsIkJBIiwiNTEwIl1dXQ=="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 20:35"
+          },
+          "arrival_airport": {
+            "name": "Heathrow Airport",
+            "id": "LHR",
+            "time": "2027-03-13 15:10"
+          },
+          "duration": 635,
+          "airplane": "Boeing 777",
+          "airline": "British Airways",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+          "travel_class": "Economy",
+          "flight_number": "BA 286",
+          "ticket_also_sold_by": [
+            "Finnair",
+            "American"
+          ],
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 3052 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Heathrow Airport",
+            "id": "LHR",
+            "time": "2027-03-13 19:40"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 22:30"
+          },
+          "duration": 170,
+          "airplane": "Airbus A321neo",
+          "airline": "British Airways",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+          "travel_class": "Economy",
+          "flight_number": "BA 512",
+          "ticket_also_sold_by": [
+            "Finnair",
+            "American"
+          ],
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 475 kg"
+          ]
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 270,
+          "name": "Heathrow Airport",
+          "id": "LHR"
+        }
+      ],
+      "total_duration": 1075,
+      "carbon_emissions": {
+        "this_flight": 3528000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": 28
+      },
+      "price": 3418,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ3RDUVRJNE5ueENRVFV4TWhvTENLVHVGQkFDR2dOVlUwUTRISENrN2hRPSIsW1siU0ZPIiwiMjAyNy0wMy0xMiIsIkxIUiIsbnVsbCwiQkEiLCIyODYiXSxbIkxIUiIsIjIwMjctMDMtMTMiLCJMSVMiLG51bGwsIkJBIiwiNTEyIl1dXQ=="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 19:15"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 14:20"
+          },
+          "duration": 665,
+          "airplane": "Airbus A330-900neo",
+          "airline": "Tap Air Portugal",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TP.png",
+          "travel_class": "Economy",
+          "flight_number": "TP 238",
+          "ticket_also_sold_by": [
+            "JetBlue"
+          ],
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 2198 kg"
+          ],
+          "overnight": true,
+          "often_delayed_by_over_30_min": true
+        }
+      ],
+      "total_duration": 665,
+      "carbon_emissions": {
+        "this_flight": 2198000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": -21
+      },
+      "price": 4306,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/TP.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ1ZVVURJek9Cb0xDSVNrR2hBQ0dnTlZVMFE0SEhDRXBCbz0iLFtbIlNGTyIsIjIwMjctMDMtMTIiLCJMSVMiLG51bGwsIlRQIiwiMjM4Il1dXQ=="
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 11:51"
+          },
+          "arrival_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-12 13:36"
+          },
+          "duration": 105,
+          "airplane": "Embraer 175",
+          "airline": "American",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+          "travel_class": "Economy",
+          "flight_number": "AA 4987",
+          "ticket_also_sold_by": [
+            "British Airways"
+          ],
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Free Wi-Fi",
+            "In-seat power & USB outlets",
+            "Stream media to your device",
+            "Carbon emissions estimate: 457 kg"
+          ],
+          "plane_and_crew_by": "SkyWest Airlines as American Eagle for American Airlines"
+        },
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-12 15:30"
+          },
+          "arrival_airport": {
+            "name": "Heathrow Airport",
+            "id": "LHR",
+            "time": "2027-03-13 10:00"
+          },
+          "duration": 630,
+          "airplane": "Boeing 777",
+          "airline": "British Airways",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+          "travel_class": "Economy",
+          "flight_number": "BA 282",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "On-demand video",
+            "Carbon emissions estimate: 2157 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Heathrow Airport",
+            "id": "LHR",
+            "time": "2027-03-13 11:55"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 14:55"
+          },
+          "duration": 180,
+          "airplane": "Airbus A320",
+          "airline": "British Airways",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/BA.png",
+          "travel_class": "Economy",
+          "flight_number": "BA 506",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 556 kg"
+          ]
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 114,
+          "name": "Los Angeles International Airport",
+          "id": "LAX"
+        },
+        {
+          "duration": 115,
+          "name": "Heathrow Airport",
+          "id": "LHR"
+        }
+      ],
+      "total_duration": 1144,
+      "carbon_emissions": {
+        "this_flight": 3172000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": 15
+      },
+      "price": 3708,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFaEpCUVRRNU9EZDhRa0V5T0RKOFFrRTFNRFlhQ3dqczBCWVFBaG9EVlZORU9CeHc3TkFXIixbWyJTRk8iLCIyMDI3LTAzLTEyIiwiTEFYIixudWxsLCJBQSIsIjQ5ODciXSxbIkxBWCIsIjIwMjctMDMtMTIiLCJMSFIiLG51bGwsIkJBIiwiMjgyIl0sWyJMSFIiLCIyMDI3LTAzLTEzIiwiTElTIixudWxsLCJCQSIsIjUwNiJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 06:00"
+          },
+          "arrival_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-12 07:36"
+          },
+          "duration": 96,
+          "airplane": "Boeing 737",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 2127",
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 295 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-12 08:40"
+          },
+          "arrival_airport": {
+            "name": "Newark Liberty International Airport",
+            "id": "EWR",
+            "time": "2027-03-12 16:46"
+          },
+          "duration": 306,
+          "airplane": "Boeing 787",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 2096",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 799 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Newark Liberty International Airport",
+            "id": "EWR",
+            "time": "2027-03-12 20:25"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 08:10"
+          },
+          "duration": 405,
+          "airplane": "Boeing 787-10",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 64",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1267 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 64,
+          "name": "Los Angeles International Airport",
+          "id": "LAX"
+        },
+        {
+          "duration": 219,
+          "name": "Newark Liberty International Airport",
+          "id": "EWR"
+        }
+      ],
+      "total_duration": 1090,
+      "carbon_emissions": {
+        "this_flight": 2362000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": -15
+      },
+      "price": 3717,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFaEpWUVRJeE1qZDhWVUV5TURrMmZGVkJOalFhQ3dqYzF4WVFBaG9EVlZORU9CeHczTmNXIixbWyJTRk8iLCIyMDI3LTAzLTEyIiwiTEFYIixudWxsLCJVQSIsIjIxMjciXSxbIkxBWCIsIjIwMjctMDMtMTIiLCJFV1IiLG51bGwsIlVBIiwiMjA5NiJdLFsiRVdSIiwiMjAyNy0wMy0xMiIsIkxJUyIsbnVsbCwiVUEiLCI2NCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 22:50"
+          },
+          "arrival_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-13 00:24"
+          },
+          "duration": 94,
+          "airplane": "Boeing 737",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 2179",
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 295 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Los Angeles International Airport",
+            "id": "LAX",
+            "time": "2027-03-13 06:00"
+          },
+          "arrival_airport": {
+            "name": "Newark Liberty International Airport",
+            "id": "EWR",
+            "time": "2027-03-13 14:15"
+          },
+          "duration": 315,
+          "airplane": "Boeing 757",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 1939",
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1685 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Newark Liberty International Airport",
+            "id": "EWR",
+            "time": "2027-03-13 20:25"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-14 08:10"
+          },
+          "duration": 405,
+          "airplane": "Boeing 787-10",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 64",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1267 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 336,
+          "name": "Los Angeles International Airport",
+          "id": "LAX"
+        },
+        {
+          "duration": 370,
+          "name": "Newark Liberty International Airport",
+          "id": "EWR"
+        }
+      ],
+      "total_duration": 1520,
+      "carbon_emissions": {
+        "this_flight": 3248000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": 17
+      },
+      "price": 3796,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFaEpWUVRJeE56bDhWVUV4T1RNNWZGVkJOalFhQ3dqOGxCY1FBaG9EVlZORU9CeHcvSlFYIixbWyJTRk8iLCIyMDI3LTAzLTEyIiwiTEFYIixudWxsLCJVQSIsIjIxNzkiXSxbIkxBWCIsIjIwMjctMDMtMTMiLCJFV1IiLG51bGwsIlVBIiwiMTkzOSJdLFsiRVdSIiwiMjAyNy0wMy0xMyIsIkxJUyIsbnVsbCwiVUEiLCI2NCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 06:25"
+          },
+          "arrival_airport": {
+            "name": "Philadelphia International Airport",
+            "id": "PHL",
+            "time": "2027-03-12 14:46"
+          },
+          "duration": 321,
+          "airplane": "Airbus A321neo",
+          "airline": "American",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+          "travel_class": "Economy",
+          "flight_number": "AA 2506",
+          "ticket_also_sold_by": [
+            "British Airways"
+          ],
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Free Wi-Fi",
+            "In-seat power & USB outlets",
+            "Stream media to your device",
+            "Carbon emissions estimate: 1118 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Philadelphia International Airport",
+            "id": "PHL",
+            "time": "2027-03-12 20:55"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 08:50"
+          },
+          "duration": 415,
+          "airplane": "Boeing 787",
+          "airline": "American",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+          "travel_class": "Economy",
+          "flight_number": "AA 258",
+          "ticket_also_sold_by": [
+            "British Airways"
+          ],
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1435 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 369,
+          "name": "Philadelphia International Airport",
+          "id": "PHL"
+        }
+      ],
+      "total_duration": 1105,
+      "carbon_emissions": {
+        "this_flight": 2554000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": -8
+      },
+      "price": 3975,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ3hCUVRJMU1EWjhRVUV5TlRnYUN3aWtvUmdRQWhvRFZWTkVPQnh3cEtFWSIsW1siU0ZPIiwiMjAyNy0wMy0xMiIsIlBITCIsbnVsbCwiQUEiLCIyNTA2Il0sWyJQSEwiLCIyMDI3LTAzLTEyIiwiTElTIixudWxsLCJBQSIsIjI1OCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 13:40"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-03-13 10:00"
+          },
+          "duration": 680,
+          "airplane": "Boeing 777",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 194",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 3045 kg"
+          ],
+          "overnight": true
+        },
+        {
+          "departure_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-03-13 11:10"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 13:30"
+          },
+          "duration": 200,
+          "airplane": "Airbus A321neo",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 1778",
+          "ticket_also_sold_by": [
+            "United"
+          ],
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 636 kg"
+          ]
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 70,
+          "name": "Munich International Airport",
+          "id": "MUC"
+        }
+      ],
+      "total_duration": 950,
+      "carbon_emissions": {
+        "this_flight": 3682000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": 33
+      },
+      "price": 4039,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/multi.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ3hWUVRFNU5IeE1TREUzTnpnYUN3aWsweGdRQWhvRFZWTkVPQnh3cE5NWSIsW1siU0ZPIiwiMjAyNy0wMy0xMiIsIk1VQyIsbnVsbCwiVUEiLCIxOTQiXSxbIk1VQyIsIjIwMjctMDMtMTMiLCJMSVMiLG51bGwsIkxIIiwiMTc3OCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 12:35"
+          },
+          "arrival_airport": {
+            "name": "Dulles International Airport",
+            "id": "IAD",
+            "time": "2027-03-12 20:46"
+          },
+          "duration": 311,
+          "airplane": "Boeing 757",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 2391",
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1712 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Dulles International Airport",
+            "id": "IAD",
+            "time": "2027-03-12 22:30"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 10:20"
+          },
+          "duration": 410,
+          "airplane": "Boeing 777",
+          "airline": "United",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+          "travel_class": "Economy",
+          "flight_number": "UA 942",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1961 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 104,
+          "name": "Dulles International Airport",
+          "id": "IAD"
+        }
+      ],
+      "total_duration": 825,
+      "carbon_emissions": {
+        "this_flight": 3674000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": 33
+      },
+      "price": 4561,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ3hWUVRJek9URjhWVUU1TkRJYUN3aU02eHNRQWhvRFZWTkVPQnh3ak9zYiIsW1siU0ZPIiwiMjAyNy0wMy0xMiIsIklBRCIsbnVsbCwiVUEiLCIyMzkxIl0sWyJJQUQiLCIyMDI3LTAzLTEyIiwiTElTIixudWxsLCJVQSIsIjk0MiJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "San Francisco International Airport",
+            "id": "SFO",
+            "time": "2027-03-12 10:09"
+          },
+          "arrival_airport": {
+            "name": "Philadelphia International Airport",
+            "id": "PHL",
+            "time": "2027-03-12 18:38"
+          },
+          "duration": 329,
+          "airplane": "Airbus A321neo",
+          "airline": "American",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+          "travel_class": "Economy",
+          "flight_number": "AA 1732",
+          "ticket_also_sold_by": [
+            "British Airways"
+          ],
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "Free Wi-Fi",
+            "In-seat power & USB outlets",
+            "Stream media to your device",
+            "Carbon emissions estimate: 1118 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        },
+        {
+          "departure_airport": {
+            "name": "Philadelphia International Airport",
+            "id": "PHL",
+            "time": "2027-03-12 20:55"
+          },
+          "arrival_airport": {
+            "name": "Lisbon Airport",
+            "id": "LIS",
+            "time": "2027-03-13 08:50"
+          },
+          "duration": 415,
+          "airplane": "Boeing 787",
+          "airline": "American",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+          "travel_class": "Economy",
+          "flight_number": "AA 258",
+          "ticket_also_sold_by": [
+            "British Airways"
+          ],
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Wi-Fi for a fee",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 1435 kg"
+          ],
+          "overnight": true
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 137,
+          "name": "Philadelphia International Airport",
+          "id": "PHL"
+        }
+      ],
+      "total_duration": 881,
+      "carbon_emissions": {
+        "this_flight": 2554000,
+        "typical_for_this_route": 2767000,
+        "difference_percent": -8
+      },
+      "price": 4711,
+      "type": "Round trip",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/AA.png",
+      "departure_token": "WyJDalJJVUZwamQwTnNTMGRIVlZsQlVsaEVkMEZDUnkwdExTMHRMUzB0TFMxMmQyRnJPRUZCUVVGQlIzTlhUMGxKUTNkRlJWRkJFZ3hCUVRFM016SjhRVUV5TlRnYUN3aWs0QndRQWhvRFZWTkVPQnh3cE9BYyIsW1siU0ZPIiwiMjAyNy0wMy0xMiIsIlBITCIsbnVsbCwiQUEiLCIxNzMyIl0sWyJQSEwiLCIyMDI3LTAzLTEyIiwiTElTIixudWxsLCJBQSIsIjI1OCJdXV0="
+    }
+  ],
+  "price_insights": {
+    "lowest_price": 3418,
+    "price_level": "typical",
+    "typical_price_range": [
+      2000,
+      4500
+    ]
+  },
+  "airports": [
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "SFO",
+            "name": "San Francisco International Airport"
+          },
+          "city": "San Francisco",
+          "country": "United States",
+          "country_code": "US",
+          "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQhLXJKshv7iRU8OcvmRyc3ZHyoSy8ZfBGcntDNb8iTixSq8i7XIcn9tZMPIcM6-rm7kKcu2VQS3BKoYw",
+          "thumbnail": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRbcxCKTUaj5vz8PrFeUUBVCm8J3fXiMRJpnz4UfNsPeLOkP1EZK9sez1dEX--y-VLxpPAaVB5zo1hzXliHeLl3l0VFwrWrVz7UCQpkzCY"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "LIS",
+            "name": "Lisbon Airport"
+          },
+          "city": "Lisbon",
+          "country": "Portugal",
+          "country_code": "PT",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLxT3PIh1TwnGsLrG7G-JQRFMG0zIp4uiQ71FTwf1WQHKROUG_veOYAiGQTLGO36g5OCdu9DUrwHrzaA",
+          "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSG3-nF1u-sTIpnrbZ3a_ly_OcwqDxS9MCOGoiQTX3dJ3ZoIiUsVHqxHC-nmruwZ8aoJZJPM7O5YSmsHR6tp2L_EHV4CnsiNtatHuedKBE"
+        }
+      ]
+    },
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "LIS",
+            "name": "Lisbon Airport"
+          },
+          "city": "Lisbon",
+          "country": "Portugal",
+          "country_code": "PT",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLxT3PIh1TwnGsLrG7G-JQRFMG0zIp4uiQ71FTwf1WQHKROUG_veOYAiGQTLGO36g5OCdu9DUrwHrzaA",
+          "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSG3-nF1u-sTIpnrbZ3a_ly_OcwqDxS9MCOGoiQTX3dJ3ZoIiUsVHqxHC-nmruwZ8aoJZJPM7O5YSmsHR6tp2L_EHV4CnsiNtatHuedKBE"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "SFO",
+            "name": "San Francisco International Airport"
+          },
+          "city": "San Francisco",
+          "country": "United States",
+          "country_code": "US",
+          "image": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcQhLXJKshv7iRU8OcvmRyc3ZHyoSy8ZfBGcntDNb8iTixSq8i7XIcn9tZMPIcM6-rm7kKcu2VQS3BKoYw",
+          "thumbnail": "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRbcxCKTUaj5vz8PrFeUUBVCm8J3fXiMRJpnz4UfNsPeLOkP1EZK9sez1dEX--y-VLxpPAaVB5zo1hzXliHeLl3l0VFwrWrVz7UCQpkzCY"
+        }
+      ]
+    }
+  ]
+}

@@ -226,6 +226,7 @@ Talking points for the README and interviews:
 
 ## 7. Stretch goals (only after the Dec 31 definition of done)
 
+- Return-flight details: once the user picks an outbound flight, call SerpAPI again with its `departure_token` to list return options. (`search_flights` currently stops at outbound options; the price shown is already the round-trip total, confirmed against Google Flights.)
 - A real hotel API alongside web search.
 - `tripagent refine trip.json "less walking, add a beach day"` — multi-turn edits.
 - Expose the tools as an MCP server so other agents can use them.

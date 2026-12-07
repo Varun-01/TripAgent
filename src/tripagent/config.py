@@ -24,6 +24,29 @@ SERVER_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 @dataclass(frozen=True)
+class ModelPricing:
+    """USD per million tokens. Cache writes (5-minute TTL) cost 1.25x input."""
+
+    input: float
+    output: float
+    cache_read: float
+
+    @property
+    def cache_write(self) -> float:
+        return self.input * 1.25
+
+
+# First-party API list prices (checked Dec 2026). Unknown models get no cost estimate.
+MODEL_PRICING: dict[str, ModelPricing] = {
+    "claude-fable-5-2": ModelPricing(input=8.00, output=40.00, cache_read=0.20),
+    "claude-opus-5-5": ModelPricing(input=4.00, output=20.00, cache_read=0.20),
+    "claude-opus-5": ModelPricing(input=5.00, output=25.00, cache_read=0.50),
+    "claude-sonnet-5-5": ModelPricing(input=2.00, output=10.00, cache_read=0.10),
+    "claude-haiku-5-5": ModelPricing(input=0.10, output=0.50, cache_read=0.01),
+}
+
+
+@dataclass(frozen=True)
 class Settings:
     anthropic_api_key: str | None
     serpapi_key: str | None

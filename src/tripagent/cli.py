@@ -1,6 +1,8 @@
 """Command-line entry point for TripAgent."""
 
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -9,8 +11,11 @@ import anthropic
 import typer
 from pydantic import ValidationError
 from rich.console import Console
+from rich.markdown import Markdown
 
 from tripagent import __version__
+from tripagent.agent import ResearchError
+from tripagent.agent import research as research_trip
 from tripagent.clarify import clarify, rich_ask
 from tripagent.config import load_settings
 from tripagent.extractor import ExtractionError, apply_overrides, extract_trip
@@ -134,9 +139,11 @@ def extract(
     console.print_json(request.model_dump_json())
 
 
-def _run_extraction(description: str, settings) -> TripRequest:
+@contextmanager
+def _api_errors() -> Iterator[None]:
+    """Turn Claude API failures into a readable message and exit code 1."""
     try:
-        result = extract_trip(description, settings=settings)
+        yield
     except anthropic.AuthenticationError:
         err.print(
             "[red]Authentication failed.[/red] Run `ant auth login`, "
@@ -152,6 +159,12 @@ def _run_extraction(description: str, settings) -> TripRequest:
     except anthropic.APIConnectionError:
         err.print("[red]Could not reach the Claude API. Check your connection.[/red]")
         raise typer.Exit(code=1) from None
+
+
+def _run_extraction(description: str, settings) -> TripRequest:
+    try:
+        with _api_errors():
+            result = extract_trip(description, settings=settings)
     except ExtractionError as exc:
         err.print(f"[red]Extraction failed:[/red] {exc}")
         raise typer.Exit(code=1) from None
@@ -160,6 +173,56 @@ def _run_extraction(description: str, settings) -> TripRequest:
         f"{result.output_tokens} output tokens[/dim]"
     )
     return result.request
+
+
+@app.command()
+def research(
+    trip_file: Annotated[
+        Path,
+        typer.Argument(exists=True, dir_okay=False, help="Trip request JSON from `extract`."),
+    ],
+) -> None:
+    """Research flight options for a saved trip request.
+
+    Create the file with: tripagent extract "..." > trip.json
+    """
+    try:
+        request = TripRequest.model_validate_json(trip_file.read_text(encoding="utf-8"))
+    except ValidationError as exc:
+        err.print(f"[red]{trip_file} is not a valid trip request:[/red] {exc}")
+        raise typer.Exit(code=2) from None
+    if missing := request.missing_required_fields():
+        err.print(f"[red]The trip request is missing:[/red] {', '.join(missing)}")
+        raise typer.Exit(code=2)
+
+    settings = load_settings()
+
+    def show_call(name: str, tool_input: dict) -> None:
+        args = ", ".join(f"{k}={v}" for k, v in tool_input.items())
+        err.print(f"[dim]→ {name}({args})[/dim]")
+
+    try:
+        with _api_errors(), err.status(f"Researching with {settings.model}…"):
+            result = research_trip(request, settings=settings, on_tool_call=show_call)
+    except ResearchError as exc:
+        err.print(f"[red]Research failed:[/red] {exc}")
+        raise typer.Exit(code=1) from None
+
+    if result.hit_iteration_cap:
+        err.print(
+            f"[yellow]Stopped after {result.iterations} turns (TRIPAGENT_MAX_ITERATIONS); "
+            "results may be incomplete.[/yellow]"
+        )
+    console.print(Markdown(result.text or "_No answer returned._"))
+
+    u = result.usage
+    cost = f"${u.cost_usd:.4f}" if u.cost_complete else "unknown (model not in price table)"
+    err.print(
+        f"[dim]{result.iterations} turns, {len(result.tool_calls)} tool calls · "
+        f"{u.input_tokens:,} input / {u.output_tokens:,} output tokens "
+        f"(cache: {u.cache_read_tokens:,} read, {u.cache_write_tokens:,} written) · "
+        f"est. cost {cost}[/dim]"
+    )
 
 
 @app.command()

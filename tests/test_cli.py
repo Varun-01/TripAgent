@@ -119,3 +119,45 @@ def test_extract_rejects_bad_date_flag(fake_extract):
 def test_extract_rejects_conflicting_style_flags(fake_extract):
     result = runner.invoke(app, ["extract", "x", "--kid-friendly", "--adults-only"])
     assert result.exit_code != 0
+
+
+# --- research ---------------------------------------------------------------
+
+
+def test_research_prints_answer_and_cost(monkeypatch, tmp_path):
+    from tripagent.agent import ResearchResult, Usage
+
+    trip = TripRequest(
+        origin="SFO",
+        destination="Lisbon",
+        start_date=date(2027, 3, 12),
+        end_date=date(2027, 3, 19),
+        travelers=[{"type": "adult"}],
+    )
+    path = tmp_path / "trip.json"
+    path.write_text(trip.model_dump_json())
+    seen = {}
+
+    def fake_research(request, **kwargs):
+        seen["request"] = request
+        return ResearchResult(
+            text="**TP 238** nonstop, $4,306",
+            iterations=2,
+            hit_iteration_cap=False,
+            usage=Usage(input_tokens=1200, output_tokens=300, cost_usd=0.0108),
+        )
+
+    monkeypatch.setattr(cli, "research_trip", fake_research)
+    result = runner.invoke(app, ["research", str(path)])
+    assert result.exit_code == 0, result.output
+    assert seen["request"] == trip
+    assert "TP 238" in result.output
+    assert "$0.0108" in result.output
+
+
+def test_research_rejects_incomplete_trip(tmp_path):
+    path = tmp_path / "trip.json"
+    path.write_text(TripRequest(destination="Lisbon").model_dump_json())
+    result = runner.invoke(app, ["research", str(path)])
+    assert result.exit_code == 2
+    assert "missing" in result.output

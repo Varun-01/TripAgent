@@ -1,7 +1,7 @@
 """Pydantic models for all LLM input/output.
 
-Week 1 covers the extraction side: `Traveler` and `TripRequest`. Research and
-itinerary models (FlightOption, Stay, CarRental, Itinerary) arrive in weeks 2–3.
+Week 1 covers the extraction side: `Traveler` and `TripRequest`. Week 2 adds
+`FlightOption`; Stay, CarRental and Itinerary arrive with the agent and planner.
 
 Field descriptions end up in the JSON schema sent to Claude with structured
 outputs, so they double as extraction instructions — keep them precise.
@@ -111,3 +111,27 @@ class TripRequest(BaseModel):
     @property
     def is_complete(self) -> bool:
         return not self.missing_required_fields()
+
+
+class FlightOption(BaseModel):
+    """One bookable flight itinerary, trimmed from a Google Flights result."""
+
+    airlines: list[str] = Field(description="Operating airlines, in leg order, de-duplicated.")
+    flight_numbers: list[str] = Field(description="Flight number of each leg, e.g. 'TP 238'.")
+    departure_airport: str = Field(description="IATA code of the first departure airport.")
+    arrival_airport: str = Field(description="IATA code of the final arrival airport.")
+    departure_time: str = Field(description="Local departure time, 'YYYY-MM-DD HH:MM'.")
+    arrival_time: str = Field(description="Local arrival time, 'YYYY-MM-DD HH:MM'.")
+    duration_minutes: int = Field(ge=0, description="Total travel time including layovers.")
+    stops: int = Field(ge=0, description="Number of connections; 0 means nonstop.")
+    layover_airports: list[str] = Field(default_factory=list)
+    travel_class: str | None = None
+    price_usd: int | None = Field(
+        default=None,
+        description="Ticket price for the whole party in USD; for a round-trip search "
+        "this is the round-trip total. Null if Google showed no price.",
+    )
+    is_best: bool = Field(default=False, description="Listed under Google's 'best flights'.")
+    booking_url: str | None = Field(
+        default=None, description="Google Flights page for this search."
+    )
