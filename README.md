@@ -31,6 +31,27 @@ Text and notes files go through one Claude call with structured outputs, returni
 
 On the earlier 20-case development set, prompt v2 scored 148/148 fields with both models, up from a baseline of 96.6% (Opus) and 95.3% (Haiku). Full results and failures: [evals/README.md](evals/README.md).
 
+## Research flights, stays and car rentals (week 2)
+
+```bash
+uv run tripagent research trip.json                         # trip.json from `extract`
+uv run tripagent research trip.json --save research.json    # also save the structured findings
+```
+
+A research agent on Claude: a hand-written tool-use loop, no agent framework. It uses three tools and decides which to call and when to stop:
+
+| Tool | What it does |
+|---|---|
+| `search_flights` | Live Google Flights prices through SerpAPI, trimmed to airline, times, stops, price and link. Responses are cached on disk for 24 hours to save free-tier quota. |
+| `web_search` | Anthropic's server-side web search, for places to stay, car rentals (only when the trip needs a car) and kid- or diet-friendly places. |
+| `record_finding` | Saves the recommended options as validated `FlightOption`, `Stay` and `CarRental` objects, which the itinerary planner builds on. |
+
+It prints a Markdown summary, and with `--save` writes the structured findings to JSON. Each run ends with turns, tool calls, web searches, tokens and an estimated cost. Flight prices are live; prices for stays and cars come from web pages, so treat them as rough figures, not bookable quotes.
+
+**Cost per run:** a test run on Opus 5.5 took 3 turns, 2 tool calls and 2 web searches. It used 88,794 input and 4,289 output tokens and cost about **$0.46**. Input tokens make up about three quarters of that, mostly flight and web search results that are sent back to Claude on each turn. Prompt caching isn't on yet; it's planned for week 4.
+
+Limits keep runs bounded: at most 15 agent turns (`TRIPAGENT_MAX_ITERATIONS`) and 3 web searches (`TRIPAGENT_MAX_WEB_SEARCHES`). Set `TRIPAGENT_MODEL=claude-haiku-5-5` for cheap development runs.
+
 ## How it works
 
 ```
