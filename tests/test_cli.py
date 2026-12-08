@@ -161,3 +161,35 @@ def test_research_rejects_incomplete_trip(tmp_path):
     result = runner.invoke(app, ["research", str(path)])
     assert result.exit_code == 2
     assert "missing" in result.output
+
+
+def test_research_saves_findings(monkeypatch, tmp_path):
+    from tripagent.agent import ResearchResult, Usage
+    from tripagent.models import Findings, Stay
+
+    trip = TripRequest(
+        origin="SFO",
+        destination="Lisbon",
+        start_date=date(2027, 3, 12),
+        end_date=date(2027, 3, 19),
+        travelers=[{"type": "adult"}],
+    )
+    path = tmp_path / "trip.json"
+    path.write_text(trip.model_dump_json())
+    stay = Stay(name="H", area="A", kind="hotel", why_it_fits="w", url="u")
+    monkeypatch.setattr(
+        cli,
+        "research_trip",
+        lambda request, **kw: ResearchResult(
+            text="ok",
+            iterations=1,
+            hit_iteration_cap=False,
+            usage=Usage(),
+            findings=Findings(stays=[stay]),
+        ),
+    )
+    out = tmp_path / "research.json"
+    result = runner.invoke(app, ["research", str(path), "--save", str(out)])
+    assert result.exit_code == 0, result.output
+    assert "1 stays" in result.output
+    assert Findings.model_validate_json(out.read_text()).stays == [stay]

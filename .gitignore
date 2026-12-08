@@ -14,6 +14,7 @@ build/
 # Local outputs and caches
 trip.md
 trip.json
+research.json
 .cache/
 
 # OS

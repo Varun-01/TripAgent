@@ -32,16 +32,33 @@ def tool_use(id_: str, name: str = "echo", **tool_input):
     return SimpleNamespace(type="tool_use", id=id_, name=name, input=tool_input)
 
 
-def reply(stop_reason: str, *content, model: str = "claude-opus-5-5", tokens=(1000, 100)):
+def server_search(id_: str, query: str):
+    """A web_search call and its result, as the API returns them in one reply."""
+    return (
+        SimpleNamespace(type="server_tool_use", id=id_, name="web_search", input={"query": query}),
+        SimpleNamespace(type="web_search_tool_result", tool_use_id=id_, content=[]),
+    )
+
+
+def reply(
+    stop_reason: str,
+    *content,
+    model: str = "claude-opus-5-5",
+    tokens=(1000, 100),
+    searches: int = 0,
+    container: str | None = None,
+):
     return SimpleNamespace(
         stop_reason=stop_reason,
         content=list(content),
         model=model,
+        container=SimpleNamespace(id=container) if container else None,
         usage=SimpleNamespace(
             input_tokens=tokens[0],
             output_tokens=tokens[1],
             cache_creation_input_tokens=0,
             cache_read_input_tokens=0,
+            server_tool_use=SimpleNamespace(web_search_requests=searches),
         ),
     )
 
@@ -195,3 +212,71 @@ def test_cost_counts_cache_tokens_and_flags_unknown_models():
     assert usage.cost_usd == pytest.approx(4 * 1.25 + 0.20)
     usage.add("claude-unknown", cached)
     assert not usage.cost_complete
+
+
+def test_web_search_calls_are_reported_not_run_and_sent_back_unchanged():
+    call, result = server_search("s1", "family hotels Alfama Lisbon")
+    seen = []
+    client = fake_client(
+        reply("tool_use", call, result, tool_use("t1", value="a"), searches=1),
+        reply("end_turn", text("done")),
+    )
+    out = run(client, on_tool_call=lambda name, i: seen.append((name, i)))
+
+    assert seen == [
+        ("web_search", {"query": "family hotels Alfama Lisbon"}),
+        ("echo", {"value": "a"}),
+    ]
+    assistant, tool_results = sent_messages(client)[1:3]
+    assert assistant["content"][:2] == [call, result]
+    # Only the client tool gets a tool_result; the server tool already has its result.
+    assert [r["tool_use_id"] for r in tool_results["content"]] == ["t1"]
+    assert [c.name for c in out.tool_calls] == ["echo"]
+
+
+def test_container_id_is_sent_on_later_requests():
+    call, result = server_search("s1", "car rental Lisbon airport")
+    client = fake_client(
+        reply("pause_turn", call, result, container="cntr_1", searches=1),
+        reply("tool_use", tool_use("t1")),  # a later reply without a container keeps the id
+        reply("end_turn", text("done")),
+    )
+    run(client)
+    calls = client.beta.messages.create.call_args_list
+    assert "container" not in calls[0].kwargs
+    assert [c.kwargs["container"] for c in calls[1:]] == ["cntr_1", "cntr_1"]
+
+
+def test_web_searches_are_counted_and_priced():
+    client = fake_client(
+        reply("pause_turn", tokens=(0, 0), searches=3),
+        reply("end_turn", text("done"), tokens=(0, 0), searches=2),
+    )
+    u = run(client).usage
+    assert u.web_search_requests == 5
+    assert u.cost_usd == pytest.approx(5 * 10 / 1000)  # $10 per 1,000 searches
+
+
+def test_findings_come_back_on_the_result():
+    from tripagent.tools import record_finding
+
+    store = record_finding.FindingsStore()
+    registry = echo_registry()
+    registry.register(
+        record_finding.TOOL_DEFINITION,
+        lambda i: record_finding.run_tool(i, store=store),
+    )
+    stay = {"name": "H", "area": "A", "kind": "hotel", "why_it_fits": "w", "url": "u"}
+    client = fake_client(
+        reply("tool_use", tool_use("t1", name="record_finding", stays=[stay])),
+        reply("end_turn", text("done")),
+    )
+    result = research(
+        TRIP, client=client, registry=registry, findings=store, settings=settings(), today=TODAY
+    )
+    assert [s.name for s in result.findings.stays] == ["H"]
+    assert sent_messages(client)[2]["content"][0].get("is_error") is None
+
+
+def test_no_findings_by_default():
+    assert run(fake_client(reply("end_turn", text("done")))).findings.is_empty

@@ -4,6 +4,11 @@ Each turn: send the conversation, run every tool call in the reply (in parallel)
 send all results back in one user message, repeat until Claude ends its turn or
 the iteration cap is hit. A tool failure becomes an `is_error` result so Claude can
 adjust; only API-level problems (refusal, truncation) stop the run.
+
+Server tools (web_search) run inside the API call itself: their calls and results
+arrive as `server_tool_use` / `web_search_tool_result` blocks in the reply and are
+sent back untouched with the rest of the assistant turn. We only report them, and
+pass back the `container` that the search's dynamic filtering runs in.
 """
 
 from __future__ import annotations
@@ -20,11 +25,14 @@ from tripagent.config import (
     MODEL_PRICING,
     SERVER_FALLBACK_BETA,
     SERVER_FALLBACK_MODELS,
+    WEB_SEARCH_USD_PER_REQUEST,
     Settings,
     load_settings,
 )
 from tripagent.extractor import load_prompt
-from tripagent.models import TripRequest
+from tripagent.models import Findings, TripRequest
+from tripagent.tools import web_search
+from tripagent.tools.record_finding import FindingsStore
 from tripagent.tools.registry import ToolRegistry, build_registry
 
 MAX_TOKENS = 16_000
@@ -45,6 +53,7 @@ class Usage:
     output_tokens: int = 0
     cache_write_tokens: int = 0
     cache_read_tokens: int = 0
+    web_search_requests: int = 0
     cost_usd: float = 0.0
     cost_complete: bool = True  # False if some call used a model with no known price
 
@@ -57,6 +66,11 @@ class Usage:
         self.output_tokens += out
         self.cache_write_tokens += write
         self.cache_read_tokens += read
+        server_tool_use = getattr(usage, "server_tool_use", None)
+        searches = getattr(server_tool_use, "web_search_requests", None) or 0
+        self.web_search_requests += searches
+        # Search fees are per request and don't depend on the model.
+        self.cost_usd += searches * WEB_SEARCH_USD_PER_REQUEST
 
         pricing = MODEL_PRICING.get(model)
         if pricing is None:
@@ -83,6 +97,7 @@ class ResearchResult:
     iterations: int
     hit_iteration_cap: bool
     usage: Usage
+    findings: Findings = field(default_factory=Findings)
     tool_calls: list[ToolCall] = field(default_factory=list)
     messages: list[dict[str, Any]] = field(default_factory=list)
 
@@ -130,15 +145,21 @@ def research(
     registry: ToolRegistry | None = None,
     today: date | None = None,
     on_tool_call: ToolCallback | None = None,
+    findings: FindingsStore | None = None,
 ) -> ResearchResult:
-    """Research flight options for `request` with a tool-use loop."""
+    """Research flights, stays and car rentals for `request` with a tool-use loop.
+
+    What the agent saves with `record_finding` comes back as `ResearchResult.findings`.
+    Pass `findings` only with a custom `registry` whose record_finding writes to it.
+    """
     missing = request.missing_required_fields()
     if missing:
         raise ValueError(f"Trip request is missing: {', '.join(missing)}")
 
     settings = settings or load_settings()
     client = client or anthropic.Anthropic()
-    registry = registry or build_registry(settings)
+    findings = findings if findings is not None else FindingsStore()
+    registry = registry or build_registry(settings, findings)
     today = today or date.today()
 
     extra: dict[str, Any] = {}
@@ -153,6 +174,7 @@ def research(
     usage = Usage()
     tool_calls: list[ToolCall] = []
     last_content: list[Any] = []
+    container_id: str | None = None  # where web_search's dynamic filtering runs
 
     for iteration in range(1, settings.max_agent_iterations + 1):
         response = client.beta.messages.create(
@@ -162,11 +184,18 @@ def research(
             tools=tools,
             messages=messages,
             output_config={"effort": "medium"},
+            **({"container": container_id} if container_id else {}),
             **extra,
         )
         usage.add(response.model, response.usage)
+        if container := getattr(response, "container", None):
+            container_id = container.id
         last_content = response.content
         messages.append({"role": "assistant", "content": response.content})
+        if on_tool_call:
+            for block in response.content:
+                if block.type == "server_tool_use" and block.name == web_search.TOOL_NAME:
+                    on_tool_call(block.name, block.input)
 
         match response.stop_reason:
             case "end_turn" | "stop_sequence":
@@ -175,6 +204,7 @@ def research(
                     iterations=iteration,
                     hit_iteration_cap=False,
                     usage=usage,
+                    findings=findings.snapshot(),
                     tool_calls=tool_calls,
                     messages=messages,
                 )
@@ -201,6 +231,7 @@ def research(
         iterations=settings.max_agent_iterations,
         hit_iteration_cap=True,
         usage=usage,
+        findings=findings.snapshot(),
         tool_calls=tool_calls,
         messages=messages,
     )

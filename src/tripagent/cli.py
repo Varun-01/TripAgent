@@ -181,8 +181,12 @@ def research(
         Path,
         typer.Argument(exists=True, dir_okay=False, help="Trip request JSON from `extract`."),
     ],
+    save: Annotated[
+        Path | None,
+        typer.Option(help="Write the recorded flights, stays and car rentals to this JSON file."),
+    ] = None,
 ) -> None:
-    """Research flight options for a saved trip request.
+    """Research flights, stays and car rentals for a saved trip request.
 
     Create the file with: tripagent extract "..." > trip.json
     """
@@ -215,10 +219,23 @@ def research(
         )
     console.print(Markdown(result.text or "_No answer returned._"))
 
+    f = result.findings
+    if f.is_empty:
+        err.print("[yellow]The agent recorded no structured findings.[/yellow]")
+    else:
+        err.print(
+            f"[dim]Recorded {len(f.flights)} flights, {len(f.stays)} stays, "
+            f"{len(f.car_rentals)} car rentals.[/dim]"
+        )
+    if save:
+        save.write_text(f.model_dump_json(indent=2), encoding="utf-8")
+        err.print(f"[dim]Saved findings to {save}[/dim]")
+
     u = result.usage
     cost = f"${u.cost_usd:.4f}" if u.cost_complete else "unknown (model not in price table)"
     err.print(
-        f"[dim]{result.iterations} turns, {len(result.tool_calls)} tool calls · "
+        f"[dim]{result.iterations} turns, {len(result.tool_calls)} tool calls, "
+        f"{u.web_search_requests} web searches · "
         f"{u.input_tokens:,} input / {u.output_tokens:,} output tokens "
         f"(cache: {u.cache_read_tokens:,} read, {u.cache_write_tokens:,} written) · "
         f"est. cost {cost}[/dim]"

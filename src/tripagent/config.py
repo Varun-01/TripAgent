@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_MAX_AGENT_ITERATIONS = 15
+DEFAULT_MAX_WEB_SEARCHES = 3  # per research request; each search is billed on top of tokens
 
 # Models that accept the server-side refusal fallback (beta). On these, a request
 # a safety classifier declines is retried on another model inside the same call.
@@ -36,6 +37,9 @@ class ModelPricing:
         return self.input * 1.25
 
 
+# Web search server tool: $10 per 1,000 searches, plus the tokens its results add.
+WEB_SEARCH_USD_PER_REQUEST = 10.00 / 1000
+
 # First-party API list prices (checked Dec 2026). Unknown models get no cost estimate.
 MODEL_PRICING: dict[str, ModelPricing] = {
     "claude-fable-5-2": ModelPricing(input=8.00, output=40.00, cache_read=0.20),
@@ -52,6 +56,7 @@ class Settings:
     serpapi_key: str | None
     model: str
     max_agent_iterations: int
+    max_web_searches: int = DEFAULT_MAX_WEB_SEARCHES
 
 
 def load_settings() -> Settings:
@@ -63,4 +68,5 @@ def load_settings() -> Settings:
         max_agent_iterations=int(
             os.getenv("TRIPAGENT_MAX_ITERATIONS", DEFAULT_MAX_AGENT_ITERATIONS)
         ),
+        max_web_searches=int(os.getenv("TRIPAGENT_MAX_WEB_SEARCHES", DEFAULT_MAX_WEB_SEARCHES)),
     )

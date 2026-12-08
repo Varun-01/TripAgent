@@ -23,3 +23,27 @@ A weekly log of how Claude Code was used: what was asked, what came out, what ha
   2. Reviewed `extractor.py` and the extractor prompt before running any evals, then ran the evals against three versions of 15–20 handwritten test cases covering different input scenarios, to check the accuracy of the extracted data.
   3. During testing, pushed back on the test case format and had them restructured into YAML for readability. Asked for several rounds of prompt updates to handle edge cases and vague inputs, and to infer details that aren't stated directly.
   4. Updated the structure of `scoring.py` and the `TripRequest` model as more useful fields, and better structures for existing fields, came up during testing.
+
+## Week 2 — Research agent (Dec 11–17)
+- **Asked for:** the research agent from PLAN.md week 2, one piece at a time: the flights tool and agent loop first, then `web_search`, then `record_finding`.
+- **Got (first commit):**
+  - Research agent (`agent.py`): hand-written tool-use loop that runs tool calls in parallel, reports tool failures back as `is_error`, and caps iterations.
+  - Tool registry (`tools/registry.py`) so Claude can discover and invoke tools.
+  - `search_flights` tool (`tools/flights.py`) backed by SerpAPI Google Flights; results parsed into a new `FlightOption` model.
+  - Research system prompt (`prompts/research.md`) and per-model pricing in `config.py` for cost estimates.
+  - Standalone `extract` and `research` CLI commands for testing.
+  - Tests for the agent, registry, flights (with a recorded SerpAPI fixture) and the new CLI commands.
+  - Return-flight lookup noted as a stretch goal in PLAN.md.
+- **Got (second commit):**
+  - `web_search` tool (`tools/web_search.py`): Anthropic's server-side web search for stays, car rentals and kid- or diet-friendly places, capped at 3 searches per run (`TRIPAGENT_MAX_WEB_SEARCHES`). The registry now accepts server tools, which Anthropic runs, so they have no local handler.
+  - Agent loop shows each web search in the CLI, passes back the container that search-result filtering runs in, and adds search fees ($10 per 1,000) to the cost estimate.
+  - `record_finding` tool (`tools/record_finding.py`): the agent saves the options it recommends as validated `FlightOption`, `Stay` and `CarRental` objects (new models in `models.py`), returned on the research result for the week 3 planner.
+  - Research prompt extended to stays, car rentals (searched only when `needs_car` is true) and recording findings; the answer now has Flights, Where to stay, Car rental and Good to know sections.
+  - `research --save research.json` writes the findings to a file; the CLI warns when the agent records nothing.
+  - Tests for both tools, the registry, the agent loop and the CLI (113 passing).
+- **Corrections / notes:**
+  1. Decided to build week 2 piece by piece instead of asking for all of it at once. The tasks depend on each other, and I wanted to test each piece before starting the next.
+  2. Reviewed the SerpAPI documentation and did trial runs to design the best API request for the likely use cases. Worked out how return flights are fetched (a second call with the outbound flight's `departure_token`) and parked that as a stretch goal.
+  3. Added the `extract` and `research` commands as standalone CLI steps, so each step can be tested on its own later and development runs cost less.
+  4. Implemented, reviewed and tested the `web_search` tool, checking that the trip's interests are used in the search for stays and that car rental needs are inferred when the trip details don't state them.
+  5. Verified the accuracy of the structured data from `record_finding` against the search results, checking for mistyped details and for skipped tool calls.

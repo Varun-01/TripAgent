@@ -1,7 +1,8 @@
 """Pydantic models for all LLM input/output.
 
-Week 1 covers the extraction side: `Traveler` and `TripRequest`. Week 2 adds
-`FlightOption`; Stay, CarRental and Itinerary arrive with the agent and planner.
+Week 1 covers the extraction side: `Traveler` and `TripRequest`. Week 2 adds the
+research findings: `FlightOption`, `Stay`, `CarRental` and `Findings`. Itinerary
+arrives with the planner.
 
 Field descriptions end up in the JSON schema sent to Claude with structured
 outputs, so they double as extraction instructions — keep them precise.
@@ -135,3 +136,67 @@ class FlightOption(BaseModel):
     booking_url: str | None = Field(
         default=None, description="Google Flights page for this search."
     )
+
+
+class Stay(BaseModel):
+    """A place to stay found by web search. Prices are indicative, not quotes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(description="Hotel or property name as the source gives it.")
+    area: str = Field(description="Neighborhood or district, e.g. 'Alfama'.")
+    kind: Literal["hotel", "apartment", "hostel", "resort", "guesthouse", "other"] = Field(
+        description="Type of property."
+    )
+    why_it_fits: str = Field(
+        description="One sentence on why it suits this party (kids, budget, interests)."
+    )
+    nightly_price_usd: int | None = Field(
+        default=None,
+        ge=0,
+        description="Indicative price per night in USD, only if a source states one; "
+        "otherwise null. Convert other currencies roughly and say so in price_note.",
+    )
+    price_note: str | None = Field(
+        default=None,
+        description="Where the price came from and what it covers, e.g. "
+        "'Booking.com, family room, March dates'. Null if there is no price.",
+    )
+    url: str = Field(description="Link from the search results: official site or listing.")
+
+
+class CarRental(BaseModel):
+    """A car rental option found by web search. Prices are indicative, not quotes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    company: str = Field(description="Rental company, e.g. 'Europcar'.")
+    pickup_location: str = Field(description="Where the car is picked up, e.g. 'LIS airport'.")
+    car_class: str | None = Field(
+        default=None, description="Car size or class if stated, e.g. 'compact', '7-seater'."
+    )
+    total_price_usd: int | None = Field(
+        default=None,
+        ge=0,
+        description="Indicative price for the whole rental in USD, only if a source states "
+        "one; otherwise null.",
+    )
+    price_note: str | None = Field(
+        default=None, description="Where the price came from and what it covers."
+    )
+    notes: str = Field(
+        default="", description="Anything that matters for this party, e.g. child seats."
+    )
+    url: str = Field(description="Link from the search results.")
+
+
+class Findings(BaseModel):
+    """Everything the research agent recorded, for the planner to build on."""
+
+    flights: list[FlightOption] = Field(default_factory=list)
+    stays: list[Stay] = Field(default_factory=list)
+    car_rentals: list[CarRental] = Field(default_factory=list)
+
+    @property
+    def is_empty(self) -> bool:
+        return not (self.flights or self.stays or self.car_rentals)
