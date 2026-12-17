@@ -280,3 +280,21 @@ def test_findings_come_back_on_the_result():
 
 def test_no_findings_by_default():
     assert run(fake_client(reply("end_turn", text("done")))).findings.is_empty
+
+
+def test_cited_text_stays_in_one_sentence_but_tool_calls_separate_text():
+    result = run(
+        fake_client(
+            reply(
+                "end_turn",
+                text("Searching now."),
+                *server_search("s1", "lisbon hotels"),
+                text("**Novotel:** rooms are "),
+                text("€120–€200/night"),
+                text(", so it fits.\n\n## Car rental"),
+            )
+        )
+    )
+    assert result.text == (
+        "Searching now.\n\n**Novotel:** rooms are €120–€200/night, so it fits.\n\n## Car rental"
+    )

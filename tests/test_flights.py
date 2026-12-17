@@ -98,6 +98,7 @@ def test_tool_definition_schema():
 def test_parse_response_trims_and_orders_best_first():
     result = parse_response(FIXTURE, QUERY)  # recorded SFO→LIS round trip, 2 adults + 2 kids
     assert result.trip_type == "round_trip"
+    assert {o.trip_type for o in result.options} == {"round_trip"}
     assert [o.price_usd for o in result.options] == [3418, 3418, 4306, 3708, 3717]
     assert [o.is_best for o in result.options] == [True, True, True, False, False]
     first = result.options[0]
@@ -162,6 +163,49 @@ def test_cache_expires(tmp_path):
     assert cache.get(build_params(QUERY)) is None
 
 
+EMPTY = {"error": "Google Flights hasn't returned any results for this query."}
+
+
+def sequence_client(*payloads: dict, calls: list) -> httpx.Client:
+    """Answers with each payload in turn."""
+    remaining = iter(payloads)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(200, json=next(remaining))
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_empty_result_is_retried_once_and_the_retry_is_cached(tmp_path):
+    calls: list[httpx.Request] = []
+    cache = FlightCache(tmp_path)
+    client = sequence_client(EMPTY, FIXTURE, calls=calls)
+    result = search_flights(QUERY, api_key="k", http_client=client, cache=cache)
+    assert len(result.options) == 5
+    assert result.note is None
+    assert ["no_cache" in call.url.params for call in calls] == [False, True]
+    again = search_flights(QUERY, api_key="k", http_client=client, cache=cache)
+    assert again.from_cache and len(calls) == 2
+
+
+def test_result_still_empty_after_retry_is_flagged_and_not_cached(tmp_path):
+    calls: list[httpx.Request] = []
+    client = sequence_client(EMPTY, EMPTY, calls=calls)
+    result = search_flights(QUERY, api_key="k", http_client=client, cache=FlightCache(tmp_path))
+    assert result.options == []
+    assert "failed search" in result.note
+    assert len(calls) == 2
+    assert not list(tmp_path.iterdir())
+
+
+def test_empty_response_already_in_the_cache_is_ignored(tmp_path):
+    cache = FlightCache(tmp_path)
+    cache.put(build_params(QUERY), EMPTY)
+    result = search_flights(QUERY, api_key="k", http_client=mock_client(FIXTURE), cache=cache)
+    assert result.options and not result.from_cache
+
+
 def test_errors_are_not_cached(tmp_path):
     cache = FlightCache(tmp_path)
     client = mock_client({"error": "Invalid API key."}, status=401)
@@ -206,3 +250,4 @@ def test_run_tool_returns_json(tmp_path):
     data = json.loads(out)
     assert data["trip_type"] == "one_way"
     assert len(data["options"]) == 2
+    assert data["options"][0]["trip_type"] == "one_way"
