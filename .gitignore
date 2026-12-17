@@ -12,6 +12,7 @@ build/
 .ruff_cache/
 
 # Local outputs and caches
+trips/
 trip.md
 trip.json
 research.json

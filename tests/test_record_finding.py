@@ -14,6 +14,7 @@ FLIGHT = {
     "airlines": ["TAP Air Portugal"],
     "flight_numbers": ["TP 238"],
     "departure_airport": "SFO",
+    "trip_type": "round_trip",
     "arrival_airport": "LIS",
     "departure_time": "2027-03-12 18:05",
     "arrival_time": "2027-03-13 13:55",

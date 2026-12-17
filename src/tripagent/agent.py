@@ -17,6 +17,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date
+from itertools import groupby
 from typing import Any
 
 import anthropic
@@ -83,6 +84,16 @@ class Usage:
             + read * pricing.cache_read
         ) / 1_000_000
 
+    def merge(self, other: Usage) -> None:
+        """Add another step's usage, to total a run across steps."""
+        self.input_tokens += other.input_tokens
+        self.output_tokens += other.output_tokens
+        self.cache_write_tokens += other.cache_write_tokens
+        self.cache_read_tokens += other.cache_read_tokens
+        self.web_search_requests += other.web_search_requests
+        self.cost_usd += other.cost_usd
+        self.cost_complete = self.cost_complete and other.cost_complete
+
 
 @dataclass
 class ToolCall:
@@ -134,7 +145,11 @@ def run_tools(registry: ToolRegistry, blocks: list[Any]) -> tuple[list[dict], li
 
 
 def _final_text(content: list[Any]) -> str:
-    return "\n".join(b.text for b in content if b.type == "text").strip()
+    """Join the reply's text. Citations split a sentence into several adjacent text
+    blocks, so those are joined as is; text on either side of a tool call is separated."""
+    runs = groupby(content, key=lambda b: b.type == "text")
+    texts = ("".join(b.text for b in blocks).strip() for is_text, blocks in runs if is_text)
+    return "\n\n".join(text for text in texts if text)
 
 
 def research(

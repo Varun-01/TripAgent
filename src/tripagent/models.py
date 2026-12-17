@@ -1,8 +1,8 @@
 """Pydantic models for all LLM input/output.
 
 Week 1 covers the extraction side: `Traveler` and `TripRequest`. Week 2 adds the
-research findings: `FlightOption`, `Stay`, `CarRental` and `Findings`. Itinerary
-arrives with the planner.
+research findings: `FlightOption`, `Stay`, `CarRental` and `Findings`. Week 3 adds
+the planner's output: `Itinerary` and its parts.
 
 Field descriptions end up in the JSON schema sent to Claude with structured
 outputs, so they double as extraction instructions — keep them precise.
@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 TravelerType = Literal["adult", "child", "infant"]
 TripStyle = Literal["kid_friendly", "adults_only", "any"]
+TripType = Literal["round_trip", "one_way"]
 
 # Fields the research step cannot run without. `travelers` counts as missing when empty.
 REQUIRED_FIELDS: tuple[str, ...] = ("origin", "destination", "start_date", "end_date", "travelers")
@@ -132,6 +133,10 @@ class FlightOption(BaseModel):
         description="Ticket price for the whole party in USD; for a round-trip search "
         "this is the round-trip total. Null if Google showed no price.",
     )
+    trip_type: TripType = Field(
+        description="What price_usd covers: round_trip includes the return flight, one_way "
+        "does not. Same as trip_type in the search result it came from."
+    )
     is_best: bool = Field(default=False, description="Listed under Google's 'best flights'.")
     booking_url: str | None = Field(
         default=None, description="Google Flights page for this search."
@@ -151,16 +156,29 @@ class Stay(BaseModel):
     why_it_fits: str = Field(
         description="One sentence on why it suits this party (kids, budget, interests)."
     )
+    sleeps: int | None = Field(
+        default=None,
+        ge=1,
+        description="How many guests, children included, the room or apartment fits: the same "
+        "one nightly_price_usd is for. Only if a source states it; otherwise null.",
+    )
     nightly_price_usd: int | None = Field(
         default=None,
         ge=0,
-        description="Indicative price per night in USD, only if a source states one; "
-        "otherwise null. Convert other currencies roughly and say so in price_note.",
+        description="Indicative price per night in USD for one room or apartment, only if a "
+        "source states one; otherwise null. Convert other currencies roughly and say so in "
+        "price_note.",
     )
     price_note: str | None = Field(
         default=None,
         description="Where the price came from and what it covers, e.g. "
         "'Booking.com, family room, March dates'. Null if there is no price.",
+    )
+    is_starting_price: bool = Field(
+        default=False,
+        description="True if the source gives only a starting rate ('from $65', 'starting at'), "
+        "which may not cover this party or these dates. "
+        "False for a typical price, a range or no price.",
     )
     url: str = Field(description="Link from the search results: official site or listing.")
 
@@ -184,6 +202,12 @@ class CarRental(BaseModel):
     price_note: str | None = Field(
         default=None, description="Where the price came from and what it covers."
     )
+    is_starting_price: bool = Field(
+        default=False,
+        description="True if the source gives only a starting rate ('from $65', 'starting at'), "
+        "which may not cover this car class or these dates. "
+        "False for a typical price, a range or no price.",
+    )
     notes: str = Field(
         default="", description="Anything that matters for this party, e.g. child seats."
     )
@@ -200,3 +224,96 @@ class Findings(BaseModel):
     @property
     def is_empty(self) -> bool:
         return not (self.flights or self.stays or self.car_rentals)
+
+
+class Activity(BaseModel):
+    """One thing to do. The planner fills these in, so descriptions are instructions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(description="Place or activity, e.g. 'Oceanário de Lisboa'.")
+    details: str = Field(
+        description="One or two sentences: what to do there and any practical tip for this party."
+    )
+    url: str | None = Field(
+        default=None,
+        description="Link copied exactly from the research. Null if the research has none.",
+    )
+
+
+class Meal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    suggestion: str = Field(
+        description="Restaurant named in the research, otherwise a type of place and an area."
+    )
+    diet_note: str | None = Field(
+        default=None,
+        description="How it fits every diet restriction, including what to check with the "
+        "restaurant. Null only if the trip has no diet restrictions.",
+    )
+    url: str | None = Field(
+        default=None,
+        description="Link copied exactly from the research. Null if the research has none.",
+    )
+
+
+class DayPart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    activities: list[Activity] = Field(
+        description="Usually one, at most two. Empty for rest or while travelling."
+    )
+    meal: Meal | None = Field(
+        description="Breakfast, lunch or dinner in this part of the day. Null if in transit."
+    )
+
+
+class ItineraryDay(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    date: date
+    title: str = Field(description="Short theme for the day, e.g. 'Belém and the river'.")
+    morning: DayPart
+    afternoon: DayPart
+    evening: DayPart
+    estimated_spend_usd: int = Field(
+        ge=0,
+        description="Rough spend for the whole party on food, tickets and local transport "
+        "this day, in USD. Exclude flights, accommodation and car rental.",
+    )
+
+
+class Itinerary(BaseModel):
+    """The day-by-day plan Claude returns.
+
+    Bookable options are referenced by ID rather than copied, so the planner cannot
+    alter a price or flight time; code looks the records up afterwards.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(description="Short name for the trip.")
+    summary: str = Field(description="Two or three sentences on the shape of the trip.")
+    flight_id: str | None = Field(
+        description="ID of the chosen flight, e.g. 'flight-1'. Null only if none are listed."
+    )
+    stay_id: str | None = Field(
+        description="ID of the chosen stay, e.g. 'stay-1'. Null only if none are listed."
+    )
+    rooms: int | None = Field(
+        description="How many rooms (or apartments) of the chosen stay the party books. At least "
+        "the stay's min_rooms. Null only if no stay is chosen."
+    )
+    car_rental_id: str | None = Field(
+        description="ID of the chosen car rental, e.g. 'car-1'. Null if none is listed or needed."
+    )
+    choice_reason: str = Field(
+        description="One or two sentences on why these options suit the party and budget."
+    )
+    days: list[ItineraryDay] = Field(
+        description="One entry per calendar day from start_date to end_date, in order."
+    )
+    notes: list[str] = Field(
+        description="Assumptions, trade-offs and things to check before booking."
+    )

@@ -7,7 +7,8 @@ from typer.testing import CliRunner
 from tripagent import __version__, cli
 from tripagent.cli import app
 from tripagent.extractor import Extraction
-from tripagent.models import TripRequest
+from tripagent.models import Itinerary, TripRequest
+from tripagent.planner import PlanningError
 
 runner = CliRunner()
 
@@ -193,3 +194,108 @@ def test_research_saves_findings(monkeypatch, tmp_path):
     assert result.exit_code == 0, result.output
     assert "1 stays" in result.output
     assert Findings.model_validate_json(out.read_text()).stays == [stay]
+
+
+# --- plan -------------------------------------------------------------------
+
+PLAN_ARGS = ["plan", "Lisbon in March", "--origin", "SFO", "--adults", "2"]
+
+
+@pytest.fixture
+def fake_pipeline(fake_extract, monkeypatch, tmp_path):
+    """Replace research and planning; run in an empty folder. Returns recorded calls."""
+    from tripagent.agent import ResearchResult, Usage
+    from tripagent.models import Findings, Stay
+    from tripagent.planner import PlanResult, estimate_cost
+
+    calls: dict = {}
+    findings = Findings(stays=[Stay(name="H", area="A", kind="hotel", why_it_fits="w", url="u")])
+
+    def fake_research(request, **_):
+        calls["research"] = request
+        return ResearchResult(
+            text="Try PSI",
+            iterations=1,
+            hit_iteration_cap=False,
+            usage=Usage(input_tokens=100, cost_usd=0.5),
+            findings=findings,
+        )
+
+    def fake_plan(request, findings, *, research_notes, settings):
+        calls["plan"] = (request, findings, research_notes)
+        itinerary = Itinerary(
+            title="Lisbon for two",
+            summary="s",
+            flight_id=None,
+            stay_id="stay-1",
+            rooms=1,
+            car_rental_id=None,
+            choice_reason="r",
+            days=[],
+            notes=[],
+        )
+        return PlanResult(
+            itinerary=itinerary,
+            flight=None,
+            stay=findings.stays[0],
+            car_rental=None,
+            cost=estimate_cost(itinerary, request, None, findings.stays[0], None),
+            usage=Usage(input_tokens=10, cost_usd=0.25),
+            attempts=1,
+        )
+
+    monkeypatch.setattr(cli, "research_trip", fake_research)
+    monkeypatch.setattr(cli, "plan_trip", fake_plan)
+    monkeypatch.chdir(tmp_path)
+    return calls
+
+
+def test_plan_runs_every_step_and_saves_files(fake_pipeline, tmp_path):
+    result = runner.invoke(app, PLAN_ARGS)
+    assert result.exit_code == 0, result.output
+    request, findings, notes = fake_pipeline["plan"]
+    assert fake_pipeline["research"] == request
+    assert (request.origin, len(request.travelers)) == ("SFO", 2)
+    assert len(findings.stays) == 1
+    assert notes == "Try PSI"
+    assert "Lisbon for two" in result.stdout
+    folder = tmp_path / "trips" / "lisbon-2027-03-12"
+    assert "# Lisbon for two" in (folder / "trip.md").read_text()
+    assert json.loads((folder / "trip.json").read_text())["itinerary"]["title"] == "Lisbon for two"
+
+
+def test_plan_adds_up_usage_across_steps(fake_pipeline):
+    stderr = " ".join(runner.invoke(app, PLAN_ARGS).stderr.split())
+    assert "111 input" in stderr
+    # The extraction stub uses a model with no known price, so the total is unknown.
+    assert "research $0.5000, plan $0.2500" in stderr
+    assert "est. cost unknown" in stderr
+
+
+def test_plan_stops_before_research_when_details_are_missing(fake_pipeline):
+    result = runner.invoke(app, ["plan", "Lisbon in March"])
+    assert result.exit_code == 2
+    assert "Still missing" in result.stderr
+    assert fake_pipeline == {}
+
+
+def test_plan_does_not_overwrite_an_existing_trip(fake_pipeline, fake_extract, tmp_path):
+    (tmp_path / "trip.json").write_text("mine")
+    result = runner.invoke(app, [*PLAN_ARGS, "--out", "."])
+    assert result.exit_code == 2
+    assert (tmp_path / "trip.json").read_text() == "mine"
+    assert fake_extract == []  # nothing was spent
+
+
+def test_plan_keeps_the_research_when_planning_fails(fake_pipeline, monkeypatch, tmp_path):
+    def fail(*_, **__):
+        raise PlanningError("bad [dates]")
+
+    monkeypatch.setattr(cli, "plan_trip", fail)
+    result = runner.invoke(app, [*PLAN_ARGS, "--out", "lisbon"])
+    assert result.exit_code == 1
+    assert "bad [dates]" in result.stderr
+    saved = json.loads((tmp_path / "lisbon" / "trip.json").read_text())
+    assert saved["itinerary"] is None
+    assert saved["research_notes"] == "Try PSI"
+    assert not (tmp_path / "lisbon" / "trip.md").exists()

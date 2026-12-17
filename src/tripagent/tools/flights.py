@@ -5,6 +5,10 @@ of `FlightOption`s (airline, times, stops, price, link) instead of SerpAPI's ful
 response. Successful responses are cached on disk so repeated dev runs don't spend
 free-tier searches.
 
+Empty results: SerpAPI sometimes reports no flights for routes that have plenty, so an
+empty answer is retried once, never cached, and passed on with a note saying it may be
+a failed search.
+
 Round trips: Google Flights returns *outbound* options first, priced as the round-trip
 total; picking the return leg needs a second call with `departure_token`. We stop at
 the first call — the price and outbound times are enough to compare options, and it
@@ -18,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from contextlib import nullcontext
 from datetime import date
 from pathlib import Path
 from typing import Any, Literal, Self
@@ -26,7 +31,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from tripagent.config import Settings, load_settings
-from tripagent.models import FlightOption
+from tripagent.models import FlightOption, TripType
 
 TOOL_NAME = "search_flights"
 SERPAPI_URL = "https://serpapi.com/search"
@@ -40,6 +45,12 @@ MAX_STOPS_CODES = {0: 1, 1: 2, 2: 3}
 
 # SerpAPI reports "no flights" as an error string rather than an empty list.
 _NO_RESULTS_MARKERS = ("hasn't returned any results", "no results")
+
+EMPTY_RESULT_NOTE = (
+    "No flights came back, even after a retry. This can be a failed search rather than a "
+    "route without flights, so do not say that no flights exist. Give the traveler "
+    "google_flights_url, if present, to check."
+)
 
 AIRPORT_ID_PATTERN = r"^[A-Z]{3}(,[A-Z]{3})*$"
 
@@ -104,13 +115,14 @@ class FlightSearchResult(BaseModel):
     """What the tool returns to the agent."""
 
     options: list[FlightOption]
-    trip_type: Literal["round_trip", "one_way"]
+    trip_type: TripType
     lowest_price_usd: int | None = None
     price_level: str | None = Field(
         default=None, description="Google's verdict on current prices: low, typical or high."
     )
     typical_price_range_usd: list[int] | None = None
     google_flights_url: str | None = None
+    note: str | None = None
     from_cache: bool = False
 
 
@@ -143,7 +155,9 @@ def build_params(query: FlightSearchInput) -> dict[str, str]:
     return params
 
 
-def _to_option(raw: dict[str, Any], *, is_best: bool, url: str | None) -> FlightOption:
+def _to_option(
+    raw: dict[str, Any], *, trip_type: TripType, is_best: bool, url: str | None
+) -> FlightOption:
     legs = raw["flights"]
     first, last = legs[0], legs[-1]
     airlines = list(dict.fromkeys(leg["airline"] for leg in legs if leg.get("airline")))
@@ -159,6 +173,7 @@ def _to_option(raw: dict[str, Any], *, is_best: bool, url: str | None) -> Flight
         layover_airports=[lay["id"] for lay in raw.get("layovers", []) if lay.get("id")],
         travel_class=first.get("travel_class"),
         price_usd=raw.get("price"),
+        trip_type=trip_type,
         is_best=is_best,
         booking_url=url,
     )
@@ -168,7 +183,7 @@ def parse_response(
     data: dict[str, Any], query: FlightSearchInput, *, from_cache: bool = False
 ) -> FlightSearchResult:
     """Trim a SerpAPI Google Flights response to what the agent needs."""
-    trip_type = "round_trip" if query.return_date else "one_way"
+    trip_type: TripType = "round_trip" if query.return_date else "one_way"
     url = data.get("search_metadata", {}).get("google_flights_url")
 
     if error := data.get("error"):
@@ -186,7 +201,7 @@ def parse_response(
         if len(options) == query.max_results:
             break
         try:
-            options.append(_to_option(raw, is_best=is_best, url=url))
+            options.append(_to_option(raw, trip_type=trip_type, is_best=is_best, url=url))
         except (KeyError, IndexError, TypeError, ValidationError):
             continue  # skip a malformed result rather than failing the whole search
 
@@ -259,21 +274,29 @@ def search_flights(
     http_client: httpx.Client | None = None,
     cache: FlightCache | None = None,
 ) -> FlightSearchResult:
-    """Run one Google Flights search, using the disk cache when possible."""
+    """Run one Google Flights search, using the disk cache when possible.
+
+    An empty result costs one extra search: it is retried once before being believed.
+    """
     params = build_params(query)
     if cache and (cached := cache.get(params)) is not None:
-        return parse_response(cached, query, from_cache=True)
+        result = parse_response(cached, query, from_cache=True)
+        if result.options:  # an empty response cached by an older version is ignored
+            return result
 
     if not api_key:
         raise FlightSearchError("SERPAPI_KEY is not set; add it to .env.")
 
-    if http_client is None:
-        with httpx.Client() as client:
-            data = _fetch(params, api_key, client)
-    else:
-        data = _fetch(params, api_key, http_client)
+    with nullcontext(http_client) if http_client else httpx.Client() as client:
+        data = _fetch(params, api_key, client)
+        result = parse_response(data, query)  # raises on API errors, so those are never cached
+        if not result.options:
+            # `no_cache` makes SerpAPI search again instead of repeating its stored answer.
+            data = _fetch({**params, "no_cache": "true"}, api_key, client)
+            result = parse_response(data, query)
 
-    result = parse_response(data, query)  # raises on API errors, so those are never cached
+    if not result.options:
+        return result.model_copy(update={"note": EMPTY_RESULT_NOTE})
     if cache:
         cache.put(params, data)
     return result
