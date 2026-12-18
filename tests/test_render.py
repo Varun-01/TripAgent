@@ -7,6 +7,7 @@ from rich.console import Console
 from tripagent.agent import Usage
 from tripagent.models import (
     Activity,
+    CarRental,
     DayPart,
     Findings,
     FlightOption,
@@ -88,6 +89,7 @@ def make_plan(nightly: int | None = 185) -> PlanResult:
         stay_id="stay-1",
         rooms=1,
         car_rental_id=None,
+        car_rental_days=None,
         choice_reason="Good fit.",
         days=days,
         notes=["Check the return flight."],
@@ -160,6 +162,18 @@ def test_starting_price_makes_the_total_a_lower_bound():
         assert "at least $4,410" in output
         assert "only a starting price was found for: stay" in output
         assert "to spare" not in output
+
+
+def test_car_row_shows_days_and_daily_rate():
+    plan = make_plan()
+    plan.itinerary.car_rental_id, plan.itinerary.car_rental_days = "car-1", 1
+    plan.car_rental = CarRental(
+        company="Hertz", pickup_location="LIS", daily_price_usd=45, url="https://car.example"
+    )
+    plan.cost = estimate_cost(plan.itinerary, TRIP, plan.flight, plan.stay, plan.car_rental)
+    markdown = to_markdown(TRIP, plan)
+    assert "| Car rental (1 day at about $45 a day, before taxes and fees) | $45 |" in markdown
+    assert "about $4,455" in markdown
 
 
 def test_budget_line_when_over_or_absent():

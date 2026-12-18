@@ -47,7 +47,7 @@ def test_records_all_kinds_in_one_call():
     findings = store.snapshot()
     assert findings.flights[0].flight_numbers == ["TP 238"]
     assert findings.stays[0].nightly_price_usd == 420
-    assert findings.car_rentals[0].total_price_usd is None
+    assert findings.car_rentals[0].daily_price_usd is None
     assert "1 flights, 1 stays, 1 car rentals" in message
 
 

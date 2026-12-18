@@ -193,11 +193,12 @@ class CarRental(BaseModel):
     car_class: str | None = Field(
         default=None, description="Car size or class if stated, e.g. 'compact', '7-seater'."
     )
-    total_price_usd: int | None = Field(
+    daily_price_usd: int | None = Field(
         default=None,
         ge=0,
-        description="Indicative price for the whole rental in USD, only if a source states "
-        "one; otherwise null.",
+        description="Indicative price per day in USD, only if a source states one; otherwise "
+        "null. If a source gives a weekly or whole-rental price instead, divide it by the days "
+        "it covers and say so in price_note. Convert other currencies roughly and say so too.",
     )
     price_note: str | None = Field(
         default=None, description="Where the price came from and what it covers."
@@ -307,6 +308,10 @@ class Itinerary(BaseModel):
     )
     car_rental_id: str | None = Field(
         description="ID of the chosen car rental, e.g. 'car-1'. Null if none is listed or needed."
+    )
+    car_rental_days: int | None = Field(
+        description="How many days the car is rented: from 1 up to the chosen flight's "
+        "hotel_nights, which means the whole trip. Null if no car is chosen."
     )
     choice_reason: str = Field(
         description="One or two sentences on why these options suit the party and budget."

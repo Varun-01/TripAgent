@@ -69,7 +69,7 @@ def stay(name: str, price: int | None) -> Stay:
 
 
 CAR = CarRental(
-    company="Europcar", pickup_location="LIS", total_price_usd=200, url="https://example.com/car"
+    company="Europcar", pickup_location="LIS", daily_price_usd=100, url="https://example.com/car"
 )
 FINDINGS = Findings(
     flights=[flight("TP 1", 3000), flight("TP 2", 2000)],
@@ -86,6 +86,7 @@ def itinerary(days: int = 4, **overrides) -> Itinerary:
         "stay_id": "stay-1",
         "rooms": 1,
         "car_rental_id": None,
+        "car_rental_days": None,
         "choice_reason": "r",
         "days": [
             ItineraryDay(
@@ -252,6 +253,20 @@ def test_bad_option_ids_are_reported(overrides, expected):
     assert expected in problem
 
 
+@pytest.mark.parametrize(
+    ("days", "fine"), [(None, True), (1, True), (2, True), (0, False), (3, False)]
+)
+def test_car_rental_days_must_fit_the_trip(days, fine):
+    plan = itinerary(car_rental_id="car-1", car_rental_days=days)
+    problems = find_problems(plan, TRIP, FINDINGS.model_copy(update={"car_rentals": [CAR]}))
+    if fine:
+        assert problems == []
+    else:
+        # flight-2 lands on the 13th and the trip ends on the 15th: two rental days
+        [problem] = problems
+        assert "between 1 and 2" in problem
+
+
 def test_null_ids_are_fine_when_research_found_nothing():
     plan = itinerary(flight_id=None, stay_id=None, rooms=None)
     assert find_problems(plan, TRIP, Findings()) == []
@@ -264,8 +279,22 @@ def test_cost_counts_nights_from_landing():
     cost = estimate_cost(itinerary(), TRIP, FINDINGS.flights[1], FINDINGS.stays[0], CAR)
     assert cost.nights == 2  # lands on the 13th, leaves on the 15th
     assert (cost.flights, cost.stay, cost.car_rental, cost.daily_spend) == (2000, 500, 200, 400)
+    assert cost.car_days == 2  # no days chosen: the car is kept for the whole trip
     assert cost.total == 3100
     assert cost.unpriced == []
+
+
+def test_car_cost_uses_the_days_the_plan_needs_it():
+    plan = itinerary(car_rental_id="car-1", car_rental_days=1)
+    cost = estimate_cost(plan, TRIP, FINDINGS.flights[1], FINDINGS.stays[0], CAR)
+    assert (cost.car_days, cost.car_rental) == (1, 100)
+
+
+def test_car_without_a_daily_price_is_unpriced():
+    unpriced = CAR.model_copy(update={"daily_price_usd": None})
+    cost = estimate_cost(itinerary(), TRIP, FINDINGS.flights[1], FINDINGS.stays[0], unpriced)
+    assert cost.car_rental is None
+    assert cost.unpriced == ["car rental"]
 
 
 def test_cost_lists_parts_without_a_price():

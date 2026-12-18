@@ -145,7 +145,14 @@ def _cost_rows(plan: PlanResult) -> list[tuple[str, str]]:
         stay_label += " each" if cost.rooms > 1 else ""
     rows.append((stay_label + ")", _part_usd(cost, "stay", cost.stay)))
     if plan.car_rental or "car rental" in cost.unpriced:
-        rows.append(("Car rental", _part_usd(cost, "car rental", cost.car_rental)))
+        car_label = "Car rental"
+        if car := plan.car_rental:
+            car_label += f" ({_count(cost.car_days, 'day')}"
+            if car.daily_price_usd is not None:
+                word = "from" if car.is_starting_price else "at about"
+                car_label += f" {word} ${car.daily_price_usd:,} a day, before taxes and fees"
+            car_label += ")"
+        rows.append((car_label, _part_usd(cost, "car rental", cost.car_rental)))
     rows.append(("Food, tickets and local transport (rough estimate)", _usd(cost.daily_spend)))
     rows.append(("Total", f"{'at least' if cost.is_minimum else 'about'} ${cost.total:,}"))
     return rows
