@@ -230,6 +230,7 @@ def fake_pipeline(fake_extract, monkeypatch, tmp_path):
             stay_id="stay-1",
             rooms=1,
             car_rental_id=None,
+            car_rental_days=None,
             choice_reason="r",
             days=[],
             notes=[],

@@ -71,6 +71,7 @@ class CostEstimate(BaseModel):
     daily_spend: int  # Claude's estimate of food, tickets and local transport
     nights: int
     rooms: int | None = None  # None when no stay was chosen
+    car_days: int | None = None  # None when no car was chosen
     unpriced: list[str] = Field(default_factory=list)  # parts missing from `total`
     starting_prices: list[str] = Field(default_factory=list)  # parts known only as "from $X"
 
@@ -177,6 +178,16 @@ def find_problems(itinerary: Itinerary, request: TripRequest, findings: Findings
             allowed = f"one of: {', '.join(valid)}" if valid else "null, as none are listed"
             problems.append(f"`{name}` is {chosen!r}, but it must be {allowed}.")
 
+    rental_days = itinerary.car_rental_days
+    if itinerary.car_rental_id and rental_days is not None:
+        flight = _with_ids("flight", findings.flights).get(itinerary.flight_id)
+        most = max_car_days(request, flight)
+        if not 1 <= rental_days <= most:
+            problems.append(
+                f"`car_rental_days` is {rental_days}, but it must be between 1 and {most} (the "
+                "whole trip), or null for the whole trip."
+            )
+
     if stay := _with_ids("stay", findings.stays).get(itinerary.stay_id):
         fewest, most = min_rooms(request, stay), len(request.travelers)
         if itinerary.rooms is None or not fewest <= itinerary.rooms <= most:
@@ -214,6 +225,17 @@ def _nights(request: TripRequest, flight: FlightOption | None) -> int:
     return max((request.end_date - check_in).days, 0)
 
 
+def max_car_days(request: TripRequest, flight: FlightOption | None) -> int:
+    """Rental days for the whole trip: picked up on landing, returned on departure."""
+    return max(_nights(request, flight), 1)
+
+
+def car_days(itinerary: Itinerary, request: TripRequest, flight: FlightOption | None) -> int:
+    """Days the chosen car is rented; the whole trip when the planner left it open."""
+    most = max_car_days(request, flight)
+    return min(itinerary.car_rental_days or most, most)
+
+
 def estimate_cost(
     itinerary: Itinerary,
     request: TripRequest,
@@ -226,7 +248,9 @@ def estimate_cost(
     rooms = (itinerary.rooms or min_rooms(request, stay)) if stay else None
     nightly = stay.nightly_price_usd if stay else None
     stay_cost = nightly * rooms * nights if nightly is not None else None
-    car_cost = car_rental.total_price_usd if car_rental else None
+    days = car_days(itinerary, request, flight) if car_rental else None
+    daily = car_rental.daily_price_usd if car_rental else None
+    car_cost = daily * days if daily is not None else None
 
     unpriced = []
     if flight_cost is None:
@@ -252,6 +276,7 @@ def estimate_cost(
         daily_spend=sum(day.estimated_spend_usd for day in itinerary.days),
         nights=nights,
         rooms=rooms,
+        car_days=days,
         unpriced=unpriced,
         starting_prices=starting_prices,
     )

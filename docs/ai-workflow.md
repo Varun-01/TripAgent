@@ -47,3 +47,20 @@ A weekly log of how Claude Code was used: what was asked, what came out, what ha
   3. Added the `extract` and `research` commands as standalone CLI steps, so each step can be tested on its own later and development runs cost less.
   4. Implemented, reviewed and tested the `web_search` tool, checking that the trip's interests are used in the search for stays and that car rental needs are inferred when the trip details don't state them.
   5. Verified the accuracy of the structured data from `record_finding` against the search results, checking for mistyped details and for skipped tool calls.
+
+## Week 3 — Itinerary + end to end (Dec 18–24, started Dec 16)
+- **Asked for:** the week 3 items from PLAN.md, one piece at a time: the planner first, then the renderer and `tripagent plan`, then fixes for problems found in live testing.
+- **Got:**
+  - Planner (`planner.py`, `prompts/planner.md`): one structured-output call that returns a validated `Itinerary`. Claude picks options by ID; code looks up the records, checks dates and room counts, removes links that weren't in the research, and does the cost maths.
+  - Renderer (`render.py`): terminal view, `trip.md` and `trip.json`, with a separate folder per trip.
+  - `tripagent plan`: runs every step from one sentence and reports the cost of each step.
+  - 69 new tests (182 passing).
+- **Corrections / notes:**
+  1. Had the planner favor options with known prices when there's a budget. Then compared three versions of the research prompt on Opus before choosing one: stays with a price went from 0 of 3 to 3 of 3, at about the same cost ($0.60–$0.61 per run).
+  2. Asked whether the fixes were overfitting to the one Lisbon test trip. Testing Tokyo, Denver and Cancun trips exposed four problems that Lisbon had hidden.
+  3. Hotel costs assumed one room for any party. Chose to have research record room capacity, the planner pick the number of rooms, and code check it. Added a default for when capacity isn't listed: 2 adults per room, with young children sharing.
+  4. Flight totals were too low on one trip. Triaging and reviewing SERP APIs docs helped trace it to false "no results" responses that were being cached for 24 hours. Empty results are now retried and never cached.
+  5. Decided against fetching return flights, since the tool hands over a link for booking and the extra searches weren't worth it.
+  6. "From" prices made trips look cheaper than they were, so those totals now say "at least".
+  7. Car rental prices were not handling daily prices. So updates had to be made. Divided the task into 3 steps Researcher stores the daily price for a car rental now, planner calculated the number of days the car is going to be needed for, and lastly the code handles the math to keep costs minimized.
+- **Stretch goal:** some foreign-currency hotel prices are dropped.
